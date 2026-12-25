@@ -93,8 +93,14 @@ nav span{font-size:23px}
 
 <div class="search">
 <span>⌕</span>
-<input type="text" maxlength="10"
-placeholder="Search by 10-digit User ID">
+<input
+  type="text"
+  id="userSearch"
+  maxlength="10"
+  placeholder="Search by 10-digit User ID"
+>
+
+<div id="searchResults"></div>
 </div>
 
 <h3>Message Requests</h3>
@@ -148,5 +154,80 @@ Your conversations will appear here.
 </a>
 </nav>
 
+<script type="module">
+import { supabase } from './supabase.js';
+
+const searchInput = document.getElementById('userSearch');
+const results = document.getElementById('searchResults');
+
+let currentUser;
+
+async function initSearch() {
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    window.location.href = 'index.html';
+    return;
+  }
+
+  currentUser = user;
+}
+
+initSearch();
+
+searchInput.addEventListener('input', async () => {
+  const code = searchInput.value.trim();
+  results.replaceChildren();
+
+  if (!/^\d{10}$/.test(code)) return;
+
+  const { data, error } = await supabase.rpc(
+    'search_user_by_code',
+    { search_code: code }
+  );
+
+  if (error) {
+    results.textContent = 'Search failed: ' + error.message;
+    return;
+  }
+
+  const foundUser = data?.[0];
+
+  if (!foundUser || foundUser.user_id === currentUser?.id) {
+    results.textContent = 'User not found.';
+    return;
+  }
+
+  const name = document.createElement('p');
+  name.textContent = foundUser.username;
+
+  const id = document.createElement('p');
+  id.textContent = 'ID: ' + foundUser.user_code;
+
+  const button = document.createElement('button');
+  button.textContent = 'Send Message Request';
+
+  button.onclick = async () => {
+    button.disabled = true;
+
+    const { error } = await supabase
+      .from('message_requests')
+      .insert({
+        sender_id: currentUser.id,
+        receiver_id: foundUser.user_id
+      });
+
+    if (error) {
+      alert(error.message);
+      button.disabled = false;
+      return;
+    }
+
+    button.textContent = 'Request Sent';
+  };
+
+  results.append(name, id, button);
+});
+</script>
 </body>
 </html>
