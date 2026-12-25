@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1265cc">
+<title>Study Express - Profile</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f2f6fc;
+ font-family:Arial,sans-serif;color:#172b46;
+ padding-bottom:85px;
+}
+header{
+ background:#1265cc;color:white;
+ padding:24px 20px;border-radius:0 0 22px 22px;
+}
+header h2{margin:0;font-size:24px}
+main{padding:22px 17px}
+.profile{
+ background:white;border-radius:18px;
+ padding:27px 18px;text-align:center;
+ box-shadow:0 5px 20px #17385d0b;
+}
+.avatar{
+ width:90px;height:90px;border-radius:50%;
+ background:#e5f0ff;color:#1265cc;
+ display:flex;align-items:center;
+ justify-content:center;font-size:40px;
+ margin:0 auto 15px;
+}
+.profile h3{margin:0;font-size:21px}
+.profile p{color:#8995a6;font-size:13px}
+.idbox{
+ background:#f1f6fd;border-radius:12px;
+ padding:13px;margin-top:18px;
+}
+.idbox small{color:#8290a3;font-size:11px}
+.idbox strong{
+ display:block;color:#1265cc;
+ font-size:20px;letter-spacing:2px;margin-top:7px;
+}
+.section{margin-top:23px}
+.section h3{font-size:16px;margin-bottom:12px}
+.item{
+ background:white;padding:17px;
+ border-radius:12px;margin-bottom:10px;
+ display:flex;align-items:center;
+ gap:12px;font-size:14px;
+}
+.item span{font-size:21px}
+.item .arrow{margin-left:auto;color:#9aa5b4}
+.logout{
+ width:100%;padding:15px;
+ background:#fff0f0;color:#d43b3b;
+ border:0;border-radius:12px;
+ font-size:15px;font-weight:bold;margin-top:12px;
+}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:white;display:flex;
+ justify-content:space-around;padding:12px 5px 15px;
+ box-shadow:0 -4px 20px #18375d12;
+}
+nav a{
+ text-decoration:none;color:#8491a4;
+ display:flex;flex-direction:column;
+ align-items:center;gap:5px;font-size:12px;
+}
+nav .active{color:#1265cc;font-weight:bold}
+nav span{font-size:23px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>My Profile</h2>
+</header>
+
+<main>
+
+<div class="profile">
+<div class="avatar">👤</div>
+<h3>Study Express User</h3>
+<p>Welcome to Study Express</p>
+
+<div class="idbox">
+<small>YOUR UNIQUE USER ID</small>
+<strong>XXXXXXXXXX</strong>
+</div>
+</div>
+
+<div class="section">
+<h3>Account</h3>
+
+<div class="item">
+<span>👤</span> Edit Profile
+<span class="arrow">›</span>
+</div>
+
+<div class="item">
+<span>✉️</span> Email Address
+<span class="arrow">›</span>
+</div>
+
+<div class="item">
+<span>🔒</span> Privacy & Security
+<span class="arrow">›</span>
+</div>
+
+<div class="item">
+<span>⚙️</span> Settings
+<span class="arrow">›</span>
+</div>
+
+<button class="logout">Log Out</button>
+</div>
+
+</main>
+
+<nav>
+<a href="home.html">
+<span>⌂</span>Home
+</a>
+<a href="chat.html">
+<span>✉</span>AI
+</a>
+<a href="profile.html" class="active">
+<span>◉</span>Profile
+</a>
+</nav>
+
+</body>
+</html>
