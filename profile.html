@@ -132,5 +132,50 @@ nav span{font-size:23px}
 </a>
 </nav>
 
+<script type="module">
+import { supabase } from './supabase.js';
+
+async function loadProfile() {
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    window.location.href = 'index.html';
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('username, email, user_code, avatar_url')
+    .eq('user_id', user.id)
+    .single();
+
+  if (error) {
+    alert('Profile load error: ' + error.message);
+    return;
+  }
+
+  document.querySelectorAll('body *').forEach(element => {
+    if (element.children.length === 0) {
+      if (element.textContent.trim() === 'Study Express User') {
+        element.textContent = data.username || 'User';
+      }
+
+      if (element.textContent.includes('XXXXXXXXXX')) {
+        element.textContent = data.user_code || 'ID unavailable';
+      }
+    }
+  });
+}
+
+window.logoutUser = async function() {
+  await supabase.auth.signOut();
+  window.location.href = 'index.html';
+};
+
+loadProfile();
+</script>
+</body>
+
 </body>
 </html>
