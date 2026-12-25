@@ -1,1 +1,136 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b63ce">
+  <title>Study Express</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #f1f6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #172b46;
+    }
+    .container {
+      width: 100%;
+      max-width: 390px;
+      background: white;
+      padding: 32px 24px;
+      border-radius: 22px;
+      box-shadow: 0 10px 35px #163d6815;
+    }
+    .logo {
+      text-align: center;
+      color: #1265cc;
+      font-size: 29px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .tagline {
+      text-align: center;
+      color: #8290a3;
+      font-size: 13px;
+      margin-bottom: 35px;
+    }
+    h2 { margin-bottom: 8px; font-size: 25px; }
+    .sub { color: #8995a6; font-size: 14px; margin-bottom: 25px; }
+    label { display: block; font-size: 13px; margin: 17px 0 8px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #dce5f0;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: #1265cc; }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #1265cc;
+      color: white;
+      border: 0;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 24px;
+      cursor: pointer;
+    }
+    .switch {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 23px;
+      color: #75849a;
+    }
+    .switch a { color: #1265cc; font-weight: bold; cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="logo">Study Express</div>
+    <div class="tagline">Learn. Connect. Grow.</div>
+
+    <section id="login">
+      <h2>Welcome Back!</h2>
+      <p class="sub">Login to your account</p>
+      <form onsubmit="return loginUser(event)">
+        <label>Email Address</label>
+        <input type="email" placeholder="Enter your email" required>
+        <label>Password</label>
+        <input type="password" placeholder="Enter password" required>
+        <button type="submit">Login</button>
+      </form>
+      <div class="switch">
+        New here? <a onclick="showRegister()">Create Account</a>
+      </div>
+    </section>
+
+    <section id="register" class="hidden">
+      <h2>Create Account</h2>
+      <p class="sub">Join Study Express today</p>
+      <form onsubmit="return registerUser(event)">
+        <label>Your Name</label>
+        <input type="text" placeholder="Enter your name" required>
+        <label>Email Address</label>
+        <input type="email" placeholder="Enter your email" required>
+        <label>Password</label>
+        <input type="password" minlength="8" placeholder="Create password" required>
+        <button type="submit">Create Account</button>
+      </form>
+      <div class="switch">
+        Already registered? <a onclick="showLogin()">Login</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function showRegister() {
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('register').classList.remove('hidden');
+    }
+    function showLogin() {
+      document.getElementById('register').classList.add('hidden');
+      document.getElementById('login').classList.remove('hidden');
+    }
+    function loginUser(event) {
+      event.preventDefault();
+      alert('Login system will be connected soon!');
+      return false;
+    }
+    function registerUser(event) {
+      event.preventDefault();
+      alert('Registration system will be connected soon!');
+      return false;
+    }
+  </script>
+</body>
+</html>
