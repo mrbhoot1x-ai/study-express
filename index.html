@@ -164,7 +164,8 @@ async function registerUser(event) {
     email,
     password,
     options: {
-      data: { username }
+  data: { username },
+  emailRedirectTo: 'https://mrbhoot1x-ai.github.io/study-express/home.html'
     }
   });
 
