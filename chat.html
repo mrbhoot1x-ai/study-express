@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1265cc">
+<title>Study Express - Chat</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f4f7fc;
+ font-family:Arial,sans-serif;color:#172b46;
+ padding-bottom:80px;
+}
+header{
+ background:#1265cc;color:white;
+ padding:23px 20px 25px;
+ border-radius:0 0 22px 22px;
+}
+header h2{margin:0;font-size:24px}
+header p{margin:7px 0 0;color:#dceaff;font-size:13px}
+main{padding:20px 16px}
+.search{
+ display:flex;align-items:center;
+ background:white;border-radius:13px;
+ padding:0 13px;border:1px solid #e2e9f2;
+ margin-bottom:22px;
+}
+.search span{font-size:20px;color:#8491a4}
+.search input{
+ border:0;outline:none;background:transparent;
+ width:100%;padding:16px 10px;font-size:14px;
+}
+h3{font-size:17px;margin:22px 0 14px}
+.request{
+ background:white;padding:15px;
+ border-radius:14px;
+ display:flex;align-items:center;gap:12px;
+}
+.avatar{
+ width:48px;height:48px;border-radius:50%;
+ background:#e3efff;color:#1265cc;
+ display:flex;align-items:center;
+ justify-content:center;font-size:21px;
+ flex-shrink:0;
+}
+.info{flex:1;min-width:0}
+.info strong{font-size:14px}
+.info p{font-size:12px;color:#8491a4;margin:6px 0 0}
+.actions{display:flex;gap:6px;margin-top:12px}
+.actions button{
+ border:0;border-radius:7px;padding:9px 12px;
+ font-size:12px;font-weight:bold;
+}
+.accept{background:#1265cc;color:white}
+.reject{background:#edf1f6;color:#526176}
+.request-content{flex:1}
+.chat{
+ display:flex;align-items:center;gap:12px;
+ padding:14px 4px;border-bottom:1px solid #e8edf4;
+ background:transparent;
+}
+.chat .info p{margin-top:5px}
+.time{font-size:11px;color:#9aa5b4}
+.empty{
+ text-align:center;padding:20px;
+ color:#8794a6;font-size:13px;
+}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:white;display:flex;
+ justify-content:space-around;padding:12px 5px 15px;
+ box-shadow:0 -4px 20px #18375d12;
+}
+nav a{
+ text-decoration:none;color:#8491a4;
+ display:flex;flex-direction:column;
+ align-items:center;gap:5px;font-size:12px;
+}
+nav .active{color:#1265cc;font-weight:bold}
+nav span{font-size:23px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Messages</h2>
+<p>Connect with people on Study Express</p>
+</header>
+
+<main>
+
+<div class="search">
+<span>⌕</span>
+<input type="text" maxlength="10"
+placeholder="Search by 10-digit User ID">
+</div>
+
+<h3>Message Requests</h3>
+<div class="request">
+<div class="avatar">👤</div>
+<div class="request-content">
+<strong>New User</strong>
+<p>Wants to connect with you</p>
+<div class="actions">
+<button class="accept">Accept</button>
+<button class="reject">Reject</button>
+</div>
+</div>
+</div>
+
+<h3>Recent Chats</h3>
+
+<div class="chat">
+<div class="avatar">👤</div>
+<div class="info">
+<strong>Chat User 1</strong>
+<p>Start a conversation</p>
+</div>
+<div class="time">--:--</div>
+</div>
+
+<div class="chat">
+<div class="avatar">👤</div>
+<div class="info">
+<strong>Chat User 2</strong>
+<p>Your messages will appear here</p>
+</div>
+<div class="time">--:--</div>
+</div>
+
+<div class="empty">
+Your conversations will appear here.
+</div>
+
+</main>
+
+<nav>
+<a href="home.html">
+<span>⌂</span>Home
+</a>
+<a href="chat.html" class="active">
+<span>✉</span>AI
+</a>
+<a href="profile.html">
+<span>◉</span>Profile
+</a>
+</nav>
+
+</body>
+</html>
