@@ -198,6 +198,17 @@ loadIncomingRequests();
 <div class="time">--:--</div>
 </div>
 
+ <h3>Recent Chats</h3>
+
+<div class="chat">
+<div class="avatar">👤</div>
+<div class="info">
+<strong>Chat User 1</strong>
+<p>Start a conversation</p>
+</div>
+<div class="time">--:--</div>
+</div>
+
 <div class="chat">
 <div class="avatar">👤</div>
 <div class="info">
@@ -230,7 +241,7 @@ import { supabase } from './supabase.js';
 
 const searchInput = document.getElementById('userSearch');
 const results = document.getElementById('searchResults');
-
+const recentChats = document.getElementById('recentChats');
 let currentUser;
 
 async function initSearch() {
