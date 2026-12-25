@@ -112,25 +112,77 @@
     </section>
   </main>
 
-  <script>
-    function showRegister() {
-      document.getElementById('login').classList.add('hidden');
-      document.getElementById('register').classList.remove('hidden');
+  
+<script type="module">
+import { supabase } from './supabase.js';
+
+function showRegister() {
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('register').style.display = 'block';
+}
+
+function showLogin() {
+  document.getElementById('register').style.display = 'none';
+  document.getElementById('login').style.display = 'block';
+}
+
+async function loginUser(event) {
+  event.preventDefault();
+
+  const inputs = document.querySelector('#login form').querySelectorAll('input');
+  const email = inputs[0].value.trim();
+  const password = inputs[1].value;
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert(error.message);
+    return false;
+  }
+
+  window.location.href = 'home.html';
+  return false;
+}
+
+async function registerUser(event) {
+  event.preventDefault();
+
+  const inputs = document.querySelector('#register form').querySelectorAll('input');
+  const username = inputs[0].value.trim();
+  const email = inputs[1].value.trim();
+  const password = inputs[2].value;
+
+  if (!username || !email || !password) {
+    alert('Please fill all fields.');
+    return false;
+  }
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { username }
     }
-    function showLogin() {
-      document.getElementById('register').classList.add('hidden');
-      document.getElementById('login').classList.remove('hidden');
-    }
-    function loginUser(event) {
-      event.preventDefault();
-      alert('Login system will be connected soon!');
-      return false;
-    }
-    function registerUser(event) {
-      event.preventDefault();
-      alert('Registration system will be connected soon!');
-      return false;
-    }
-  </script>
+  });
+
+  if (error) {
+    alert(error.message);
+    return false;
+  }
+
+  alert('Registration successful! Please verify your email.');
+  showLogin();
+  return false;
+}
+
+window.showRegister = showRegister;
+window.showLogin = showLogin;
+window.loginUser = loginUser;
+window.registerUser = registerUser;
+</script>
+
 </body>
 </html>
