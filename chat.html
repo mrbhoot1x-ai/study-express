@@ -102,6 +102,76 @@ nav span{font-size:23px}
 
 <div id="searchResults"></div>
  <div id="incomingRequests"></div>
+ <script type="module">
+import { supabase } from './supabase.js';
+
+const requestBox = document.getElementById('incomingRequests');
+
+async function loadIncomingRequests() {
+  const { data, error } = await supabase.rpc('get_incoming_requests');
+
+  if (error) {
+    requestBox.textContent = 'Requests load failed: ' + error.message;
+    return;
+  }
+
+  requestBox.replaceChildren();
+
+  if (!data || data.length === 0) {
+    requestBox.textContent = 'No new message requests.';
+    return;
+  }
+
+  data.forEach(request => {
+    const card = document.createElement('div');
+    const name = document.createElement('p');
+    name.textContent = request.username;
+
+    const code = document.createElement('p');
+    code.textContent = 'ID: ' + request.user_code;
+
+    const accept = document.createElement('button');
+    accept.textContent = 'Accept';
+
+    const reject = document.createElement('button');
+    reject.textContent = 'Reject';
+
+    accept.onclick = async () => {
+      const { error } = await supabase
+        .from('message_requests')
+        .update({ status: 'accepted' })
+        .eq('id', request.request_id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      card.remove();
+      alert('Request accepted!');
+    };
+
+    reject.onclick = async () => {
+      const { error } = await supabase
+        .from('message_requests')
+        .update({ status: 'rejected' })
+        .eq('id', request.request_id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      card.remove();
+    };
+
+    card.append(name, code, accept, reject);
+    requestBox.append(card);
+  });
+}
+
+loadIncomingRequests();
+ </script>
 </div>
 
 <h3>Message Requests</h3>
