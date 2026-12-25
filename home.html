@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1265cc">
+<title>Study Express - Home</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f2f6fc;
+ font-family:Arial,sans-serif;color:#172b46;
+ padding-bottom:85px;
+}
+header{
+ background:#1265cc;color:white;
+ padding:25px 20px 30px;
+ border-radius:0 0 24px 24px;
+}
+header h2{margin:0;font-size:25px}
+header p{margin:8px 0 0;color:#dceaff;font-size:14px}
+main{padding:22px 18px}
+.welcome{font-size:21px;font-weight:bold;margin-bottom:5px}
+.subtitle{color:#8390a2;font-size:14px;margin-bottom:22px}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:15px;
+}
+.card{
+ background:white;border-radius:17px;
+ padding:22px 12px;text-align:center;
+ box-shadow:0 5px 20px #17385d0b;
+ min-height:145px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+}
+.icon{font-size:35px;margin-bottom:13px}
+.card h3{font-size:16px;margin:0 0 6px}
+.card p{font-size:12px;color:#8b98aa;margin:0}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ background:white;display:flex;
+ justify-content:space-around;
+ padding:12px 5px 15px;
+ box-shadow:0 -4px 20px #18375d12;
+}
+nav a{
+ text-decoration:none;color:#8491a4;
+ display:flex;flex-direction:column;
+ align-items:center;gap:5px;font-size:12px;
+}
+nav .active{color:#1265cc;font-weight:bold}
+nav span{font-size:23px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Study Express</h2>
+<p>Learn. Connect. Grow.</p>
+</header>
+
+<main>
+<div class="welcome">Welcome to Study Express!</div>
+<div class="subtitle">Explore and learn something new today.</div>
+
+<div class="grid">
+<div class="card">
+<div class="icon">📺</div>
+<h3>Free Classes</h3>
+<p>Watch learning videos</p>
+</div>
+
+<div class="card">
+<div class="icon">📚</div>
+<h3>Free PDFs</h3>
+<p>Read free study materials</p>
+</div>
+
+<div class="card">
+<div class="icon">🧠</div>
+<h3>Quiz</h3>
+<p>Test your knowledge</p>
+</div>
+
+<div class="card">
+<div class="icon">📝</div>
+<h3>MCQ</h3>
+<p>Practice questions</p>
+</div>
+</div>
+</main>
+
+<nav>
+<a href="home.html" class="active">
+<span>⌂</span>Home
+</a>
+<a href="chat.html">
+<span>✉</span>AI
+</a>
+<a href="profile.html">
+<span>◉</span>Profile
+</a>
+</nav>
+
+</body>
+</html>
