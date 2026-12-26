@@ -256,7 +256,73 @@ async function initSearch() {
 }
 
 initSearch();
+async function loadIncomingRequests() {
+  const container = document.getElementById('incomingRequests');
+  container.replaceChildren();
 
+  const { data, error } = await supabase.rpc(
+    'get_incoming_requests'
+  );
+
+  if (error) {
+    container.textContent = 'Requests load failed: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = 'No new message requests.';
+    return;
+  }
+
+  data.forEach(request => {
+    const card = document.createElement('div');
+
+    const name = document.createElement('p');
+    name.textContent = request.username || 'User';
+
+    const code = document.createElement('p');
+    code.textContent = 'ID: ' + request.user_code;
+
+    const accept = document.createElement('button');
+    accept.textContent = 'Accept';
+
+    accept.onclick = async () => {
+      const { error } = await supabase
+        .from('message_requests')
+        .update({ status: 'accepted' })
+        .eq('id', request.request_id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      loadIncomingRequests();
+    };
+
+    const reject = document.createElement('button');
+    reject.textContent = 'Reject';
+
+    reject.onclick = async () => {
+      const { error } = await supabase
+        .from('message_requests')
+        .update({ status: 'rejected' })
+        .eq('id', request.request_id);
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      loadIncomingRequests();
+    };
+
+    card.append(name, code, accept, reject);
+    container.append(card);
+  });
+}
+
+loadIncomingRequests();
 searchInput.addEventListener('input', async () => {
   const code = searchInput.value.trim();
   results.replaceChildren();
