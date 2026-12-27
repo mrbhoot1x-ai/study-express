@@ -204,7 +204,9 @@ if (!conversationId) {
   window.location.href = "chat.html";
 }
   async function loadChatPartner() {
+    console.log("Loading chat partner...");
   const { data, error } = await supabase.rpc(
+    console.log("RPC result:", data, error);
     'get_chat_partner',
     { chat_id: conversationId }
   );
@@ -230,7 +232,7 @@ if (!conversationId) {
 
 loadChatPartner();
   console.log("Conversation ID:", conversationId);
-  alert("Conversation ID: " + conversationId);
+  
 
 function getTime() {
   return new Date().toLocaleTimeString([], {
