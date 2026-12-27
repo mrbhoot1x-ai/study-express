@@ -191,6 +191,42 @@ body {
 
 <script type="module">
 import { supabase } from './supabase.js';
+  const chatArea = document.getElementById("chatArea");
+const messageInput = document.getElementById("messageInput");
+const imageInput = document.getElementById("imageInput");
+
+const params = new URLSearchParams(window.location.search);
+const conversationId = params.get("conversation");
+
+if (!conversationId) {
+  alert("Conversation not found!");
+  window.location.href = "chat.html";
+}
+  async function loadChatPartner() {
+  const { data, error } = await supabase.rpc(
+    'get_chat_partner',
+    { chat_id: conversationId }
+  );
+
+  if (error || !data || data.length === 0) {
+    alert("Chat user not found!");
+    window.location.href = "chat.html";
+    return;
+  }
+
+  const partner = data[0];
+
+  document.getElementById("chatUsername").textContent =
+    partner.username || "User";
+
+  document.getElementById("chatUserCode").textContent =
+    "ID: " + partner.user_code;
+
+  document.getElementById("chatAvatar").textContent =
+    (partner.username || "U").charAt(0).toUpperCase();
+}
+
+loadChatPartner();
 const chatArea = document.getElementById("chatArea");
 const messageInput = document.getElementById("messageInput");
 const imageInput = document.getElementById("imageInput");
