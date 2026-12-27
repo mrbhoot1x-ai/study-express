@@ -259,6 +259,7 @@ if (!conversationId) {
   window.location.href = "chat.html";
 }
   async function loadChatPartner() {
+    alert("Chat Partner Function Started");
   const { data, error } = await supabase.rpc(
     'get_chat_partner',
     { chat_id: conversationId }
