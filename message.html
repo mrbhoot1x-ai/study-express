@@ -171,10 +171,7 @@ body {
 <div class="chat-area" id="chatArea">
   <div class="date">Today</div>
 
-  <div class="message received">
-    Welcome to Study Express!
-    <span class="time">10:30 AM</span>
-  </div>
+  
 </div>
 
 <div class="input-area">
@@ -187,7 +184,7 @@ body {
     placeholder="Type a message..."
   >
 
-  <button class="send" onclick="sendMessage()">➤</button>
+  <button class="send" id="sendButton">➤</button>
 </div>
 
 <script type="module">
@@ -198,7 +195,12 @@ const imageInput = document.getElementById("imageInput");
 
 const params = new URLSearchParams(window.location.search);
 const conversationId = params.get("conversation");
+const { data: { user }, error: authError } =
+  await supabase.auth.getUser();
 
+if (authError || !user) {
+  window.location.href = "index.html";
+}
 if (!conversationId) {
   alert("Conversation not found!");
   window.location.href = "chat.html";
@@ -236,33 +238,86 @@ function getTime() {
     minute: "2-digit"
   });
 }
+function displayMessage(msg) {
+  const message = document.createElement("div");
 
-function sendMessage() {
+  message.className =
+    msg.sender_id === user.id
+      ? "message sent"
+      : "message received";
+
+  message.textContent = msg.content || "";
+
+  const time = document.createElement("span");
+  time.className = "time";
+  time.textContent = new Date(msg.created_at).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  message.appendChild(time);
+  chatArea.appendChild(message);
+}
+
+async function loadMessages() {
+  const { data, error } = await supabase
+    .from("messages")
+    .select("*")
+    .eq("conversation_id", conversationId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  chatArea.replaceChildren();
+
+  data.forEach(displayMessage);
+
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+loadMessages();
+  supabase
+  .channel('chat-' + conversationId)
+  .on(
+    'postgres_changes',
+    {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'messages',
+      filter: 'conversation_id=eq.' + conversationId
+    },
+    (payload) => {
+      displayMessage(payload.new);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+  )
+  .subscribe();
+async function sendMessage() {
   const text = messageInput.value.trim();
 
   if (!text) return;
 
-  const message = document.createElement("div");
-  message.className = "message sent";
-  message.textContent = text;
+  const { error } = await supabase
+    .from('messages')
+    .insert({
+      conversation_id: conversationId,
+      sender_id: user.id,
+      content: text
+    });
 
-  const time = document.createElement("span");
-  time.className = "time";
-  time.textContent = getTime() + " ✓";
-
-  message.appendChild(time);
-  chatArea.appendChild(message);
+  if (error) {
+    alert("Message send failed: " + error.message);
+    return;
+  }
 
   messageInput.value = "";
-  chatArea.scrollTop = chatArea.scrollHeight;
 }
-
-messageInput.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
 });
-
+document.getElementById("sendButton")
+  .addEventListener("click", sendMessage);
 imageInput.addEventListener("change", function() {
   const file = this.files[0];
 
