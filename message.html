@@ -189,7 +189,8 @@ body {
   <button class="send" onclick="sendMessage()">➤</button>
 </div>
 
-<script>
+<script type="module">
+import { supabase } from './supabase.js';
 const chatArea = document.getElementById("chatArea");
 const messageInput = document.getElementById("messageInput");
 const imageInput = document.getElementById("imageInput");
