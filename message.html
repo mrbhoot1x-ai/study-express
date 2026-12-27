@@ -259,7 +259,6 @@ if (!conversationId) {
   window.location.href = "chat.html";
 }
   async function loadChatPartner() {
-    alert("Chat Partner Function Started");
   const { data, error } = await supabase.rpc(
     'get_chat_partner',
     { chat_id: conversationId }
@@ -267,7 +266,6 @@ if (!conversationId) {
 
   if (error || !data || data.length === 0) {
   console.error("Chat partner error:", error);
-  alert("Profile load failed: " + (error?.message || "No profile found"));
   return;
   }
 
