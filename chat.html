@@ -202,18 +202,34 @@ async function loadIncomingRequests() {
     accept.textContent = 'Accept';
 
     accept.onclick = async () => {
-      const { error } = await supabase
-        .from('message_requests')
-        .update({ status: 'accepted' })
-        .eq('id', request.request_id);
+  const { error } = await supabase
+    .from('message_requests')
+    .update({ status: 'accepted' })
+    .eq('id', request.request_id);
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+  if (error) {
+    alert(error.message);
+    return;
+  }
 
-      loadIncomingRequests();
-    };
+  const { data: { user } } = await supabase.auth.getUser();
+
+  const { data: chats, error: chatError } = await supabase
+    .from('conversations')
+    .select('id')
+    .or(
+      `and(user1_id.eq.${user.id},user2_id.eq.${request.sender_id}),and(user1_id.eq.${request.sender_id},user2_id.eq.${user.id})`
+    )
+    .limit(1);
+
+  if (chatError || !chats || chats.length === 0) {
+    alert('Chat could not be opened.');
+    return;
+  }
+
+  window.location.href =
+    'message.html?conversation=' + chats[0].id;
+};
 
     const reject = document.createElement('button');
     reject.textContent = 'Reject';
