@@ -107,6 +107,30 @@ nav a{
 }
 nav .active{color:#1265cc;font-weight:bold}
 nav span{font-size:23px}
+ 
+.request-identity{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:nowrap;
+}
+
+.request-identity strong{
+  font-size:13px;
+}
+
+.request-identity p{
+  margin:0;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.request-identity .actions{
+  margin:0;
+  flex-shrink:0;
+}
+ 
 </style>
 </head>
 <body>
@@ -270,8 +294,11 @@ data.forEach(request => {
   };
 
   actions.append(accept, reject);
-  content.append(name, code, message, actions);
-  card.append(avatar, content);
+  const identity = document.createElement('div');
+identity.className = 'request-identity';
+identity.append(name, code, actions);
+content.append(identity, message);
+card.append(avatar, content);
   container.append(card);
 });
 
