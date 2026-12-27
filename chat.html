@@ -291,7 +291,22 @@ data.forEach(request => {
     }
 
     loadIncomingRequests();
-   
+  };
+
+  actions.append(accept, reject);
+  const identity = document.createElement('div');
+identity.className = 'request-identity';
+identity.append(name, code, actions);
+content.append(identity, message);
+card.append(avatar, content);
+  container.append(card);
+});
+
+  
+}
+
+loadIncomingRequests();
+ 
 async function loadRecentChats() {
   const container = document.getElementById('recentChats');
   container.replaceChildren();
@@ -341,21 +356,6 @@ async function loadRecentChats() {
 
 loadRecentChats();
 
-  };
-
-  actions.append(accept, reject);
-  const identity = document.createElement('div');
-identity.className = 'request-identity';
-identity.append(name, code, actions);
-content.append(identity, message);
-card.append(avatar, content);
-  container.append(card);
-});
-
-  
-}
-
-loadIncomingRequests();
 searchInput.addEventListener('input', async () => {
   const code = searchInput.value.trim();
   results.replaceChildren();
