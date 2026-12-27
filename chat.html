@@ -291,6 +291,56 @@ data.forEach(request => {
     }
 
     loadIncomingRequests();
+   
+async function loadRecentChats() {
+  const container = document.getElementById('recentChats');
+  container.replaceChildren();
+
+  const { data, error } = await supabase.rpc('get_recent_chats');
+
+  if (error) {
+    container.textContent = 'Chats load failed: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = 'No recent chats yet.';
+    return;
+  }
+
+  data.forEach(chat => {
+    const card = document.createElement('div');
+    card.className = 'request';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = '👤';
+
+    const content = document.createElement('div');
+    content.className = 'request-content';
+
+    const name = document.createElement('strong');
+    name.textContent = chat.username || 'User';
+
+    const code = document.createElement('p');
+    code.textContent = 'ID: ' + chat.user_code;
+
+    const button = document.createElement('button');
+    button.textContent = 'Open Chat';
+
+    button.onclick = () => {
+      window.location.href =
+        'message.html?conversation=' + chat.conversation_id;
+    };
+
+    content.append(name, code, button);
+    card.append(avatar, content);
+    container.append(card);
+  });
+}
+
+loadRecentChats();
+
   };
 
   actions.append(accept, reject);
