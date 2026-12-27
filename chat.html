@@ -340,17 +340,15 @@ async function loadRecentChats() {
     const code = document.createElement('p');
     code.textContent = 'ID: ' + chat.user_code;
 
-    const button = document.createElement('button');
-    button.textContent = 'Open Chat';
+    card.style.cursor = 'pointer';
 
-    button.onclick = () => {
-      window.location.href =
-        'message.html?conversation=' + chat.conversation_id;
-    };
+card.onclick = () => {
+  window.location.href =
+    'message.html?conversation=' + chat.conversation_id;
+};
 
-    content.append(name, code, button);
-    card.append(avatar, content);
-    container.append(card);
+content.append(name, code);
+card.append(avatar, content);
   });
 }
 
