@@ -167,68 +167,88 @@ async function loadIncomingRequests() {
     return;
   }
 
-  data.forEach(request => {
-    const card = document.createElement('div');
+data.forEach(request => {
+  const card = document.createElement('div');
+  card.className = 'request';
 
-    const name = document.createElement('p');
-    name.textContent = request.username || 'User';
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = '👤';
 
-    const code = document.createElement('p');
-    code.textContent = 'ID: ' + request.user_code;
+  const content = document.createElement('div');
+  content.className = 'request-content';
 
-    const accept = document.createElement('button');
-    accept.textContent = 'Accept';
+  const name = document.createElement('strong');
+  name.textContent = request.username || 'User';
 
-    accept.onclick = async () => {
-  const { error } = await supabase
-    .from('message_requests')
-    .update({ status: 'accepted' })
-    .eq('id', request.request_id);
+  const code = document.createElement('p');
+  code.textContent = 'ID: ' + request.user_code;
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+  const message = document.createElement('p');
+  message.textContent = 'Wants to connect with you';
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const actions = document.createElement('div');
+  actions.className = 'actions';
 
-  const { data: chats, error: chatError } = await supabase
-    .from('conversations')
-    .select('id')
-    .or(
-      `and(user1_id.eq.${user.id},user2_id.eq.${request.sender_id}),and(user1_id.eq.${request.sender_id},user2_id.eq.${user.id})`
-    )
-    .limit(1);
+  const accept = document.createElement('button');
+  accept.className = 'accept';
+  accept.textContent = 'Accept';
 
-  if (chatError || !chats || chats.length === 0) {
-    alert('Chat could not be opened.');
-    return;
-  }
+  accept.onclick = async () => {
+    const { error } = await supabase
+      .from('message_requests')
+      .update({ status: 'accepted' })
+      .eq('id', request.request_id);
 
-  window.location.href =
-    'message.html?conversation=' + chats[0].id;
-};
+    if (error) {
+      alert(error.message);
+      return;
+    }
 
-    const reject = document.createElement('button');
-    reject.textContent = 'Reject';
+    const { data: { user } } = await supabase.auth.getUser();
 
-    reject.onclick = async () => {
-      const { error } = await supabase
-        .from('message_requests')
-        .update({ status: 'rejected' })
-        .eq('id', request.request_id);
+    const { data: chats, error: chatError } = await supabase
+      .from('conversations')
+      .select('id')
+      .or(
+        `and(user1_id.eq.${user.id},user2_id.eq.${request.sender_id}),and(user1_id.eq.${request.sender_id},user2_id.eq.${user.id})`
+      )
+      .limit(1);
 
-      if (error) {
-        alert(error.message);
-        return;
-      }
+    if (chatError || !chats || chats.length === 0) {
+      alert('Chat could not be opened.');
+      return;
+    }
 
-      loadIncomingRequests();
-    };
+    window.location.href =
+      'message.html?conversation=' + chats[0].id;
+  };
 
-    card.append(name, code, accept, reject);
-    container.append(card);
-  });
+  const reject = document.createElement('button');
+  reject.className = 'reject';
+  reject.textContent = 'Reject';
+
+  reject.onclick = async () => {
+    const { error } = await supabase
+      .from('message_requests')
+      .update({ status: 'rejected' })
+      .eq('id', request.request_id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    loadIncomingRequests();
+  };
+
+  actions.append(accept, reject);
+  content.append(name, code, message, actions);
+  card.append(avatar, content);
+  container.append(card);
+});
+
+  
 }
 
 loadIncomingRequests();
