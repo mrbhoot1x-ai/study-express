@@ -265,8 +265,9 @@ if (!conversationId) {
   );
 
   if (error || !data || data.length === 0) {
-    window.location.href = "chat.html";
-    return;
+  console.error("Chat partner error:", error);
+  alert("Profile load failed: " + (error?.message || "No profile found"));
+  return;
   }
 
   const partner = data[0];
