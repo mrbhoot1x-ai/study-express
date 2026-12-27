@@ -204,16 +204,12 @@ if (!conversationId) {
   window.location.href = "chat.html";
 }
   async function loadChatPartner() {
-    console.log("Loading chat partner...");
   const { data, error } = await supabase.rpc(
-    console.log("RPC result:", data, error);
     'get_chat_partner',
     { chat_id: conversationId }
   );
 
   if (error || !data || data.length === 0) {
-    console.log("Partner response:", { data, error });
-    alert("Chat user not found!");
     window.location.href = "chat.html";
     return;
   }
