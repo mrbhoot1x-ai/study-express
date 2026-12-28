@@ -46,10 +46,12 @@ body {
   align-items: center;
   justify-content: center;
   font-weight: bold;
+  flex-shrink: 0;
 }
 
 .user-info {
   flex: 1;
+  min-width: 0;
 }
 
 .user-info h3 {
@@ -71,19 +73,13 @@ body {
   gap: 12px;
 }
 
-.date {
-  text-align: center;
-  color: #8994a5;
-  font-size: 12px;
-  margin: 10px;
-}
-
 .message {
   max-width: 78%;
   padding: 11px 14px;
   border-radius: 15px;
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .received {
@@ -107,9 +103,15 @@ body {
   margin-top: 5px;
 }
 
-.message img {
-  max-width: 100%;
+.chat-image {
+  display: block;
+  max-width: 220px;
+  max-height: 260px;
+  width: auto;
+  height: auto;
+  object-fit: cover;
   border-radius: 10px;
+  cursor: pointer;
 }
 
 .input-area {
@@ -146,24 +148,13 @@ body {
   border-radius: 50%;
   font-size: 18px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 #imageInput {
   display: none;
 }
-  /* Image thumbnail */
-.chat-image {
-  display: block;
-  max-width: 220px;
-  max-height: 260px;
-  width: auto;
-  height: auto;
-  object-fit: cover;
-  border-radius: 10px;
-  cursor: pointer;
-}
 
-/* Full screen image viewer */
 .image-viewer {
   display: none;
   position: fixed;
@@ -172,6 +163,7 @@ body {
   z-index: 9999;
   align-items: center;
   justify-content: center;
+  overflow: auto;
 }
 
 .image-viewer.active {
@@ -183,10 +175,16 @@ body {
   max-height: 85%;
   object-fit: contain;
   transition: transform 0.2s;
+  cursor: zoom-in;
+}
+
+.image-viewer img.zoomed {
+  transform: scale(2);
+  cursor: zoom-out;
 }
 
 .viewer-close {
-  position: absolute;
+  position: fixed;
   top: 18px;
   right: 20px;
   color: white;
@@ -195,7 +193,7 @@ body {
   border: none;
   cursor: pointer;
   z-index: 2;
-  }
+}
 </style>
 </head>
 
@@ -213,23 +211,21 @@ body {
   </div>
 </div>
 
-<div class="chat-area" id="chatArea">
-  <div class="date">Today</div>
+<div class="chat-area" id="chatArea"></div>
 
-  
-</div>
 <div class="image-viewer" id="imageViewer">
-
-  <button class="viewer-close" id="closeViewer">
-    ×
-  </button>
-
+  <button class="viewer-close" id="closeViewer">×</button>
   <img id="fullScreenImage" src="" alt="Full size image">
-
 </div>
+
 <div class="input-area">
   <label class="gallery" for="imageInput">🖼️</label>
-  <input type="file" id="imageInput" accept="image/*">
+
+  <input
+    type="file"
+    id="imageInput"
+    accept="image/*"
+  >
 
   <input
     type="text"
@@ -241,32 +237,51 @@ body {
 </div>
 
 <script type="module">
+
 import { supabase } from './supabase.js';
-  const chatArea = document.getElementById("chatArea");
+
+const chatArea = document.getElementById("chatArea");
 const messageInput = document.getElementById("messageInput");
 const imageInput = document.getElementById("imageInput");
 
 const params = new URLSearchParams(window.location.search);
 const conversationId = params.get("conversation");
-const { data: { user }, error: authError } =
+
+// Check login
+const { data: authData, error: authError } =
   await supabase.auth.getUser();
+
+const user = authData?.user;
 
 if (authError || !user) {
   window.location.href = "index.html";
+  throw new Error("User not logged in");
 }
+
+// Check conversation
 if (!conversationId) {
-  alert("Conversation not found!");
   window.location.href = "chat.html";
+  throw new Error("Conversation ID missing");
 }
-  async function loadChatPartner() {
+
+// Load chat partner
+async function loadChatPartner() {
+
   const { data, error } = await supabase.rpc(
     'get_chat_partner',
     { chat_id: conversationId }
   );
 
   if (error || !data || data.length === 0) {
-  console.error("Chat partner error:", error);
-  return;
+    console.error("Chat partner error:", error);
+
+    document.getElementById("chatUsername").textContent =
+      "User";
+
+    document.getElementById("chatUserCode").textContent =
+      "Profile unavailable";
+
+    return;
   }
 
   const partner = data[0];
@@ -282,16 +297,12 @@ if (!conversationId) {
 }
 
 loadChatPartner();
-  console.log("Conversation ID:", conversationId);
-  
 
-function getTime() {
-  return new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
+console.log("Conversation ID:", conversationId);
+
+// Display message
 async function displayMessage(msg) {
+
   const message = document.createElement("div");
 
   message.className =
@@ -300,19 +311,30 @@ async function displayMessage(msg) {
       : "message received";
 
   if (msg.image_url) {
+
     const { data, error } = await supabase.storage
       .from("chat-images")
       .createSignedUrl(msg.image_url, 3600);
 
+    if (error) {
+      console.error("Image loading error:", error);
+    }
+
     if (!error && data) {
+
       const img = document.createElement("img");
 
       img.className = "chat-image";
       img.src = data.signedUrl;
+      img.alt = "Shared image";
 
       img.onclick = () => {
-        document.getElementById("fullScreenImage").src =
-          data.signedUrl;
+
+        const viewerImage =
+          document.getElementById("fullScreenImage");
+
+        viewerImage.src = data.signedUrl;
+        viewerImage.classList.remove("zoomed");
 
         document.getElementById("imageViewer")
           .classList.add("active");
@@ -323,12 +345,15 @@ async function displayMessage(msg) {
   }
 
   if (msg.content) {
+
     const text = document.createElement("div");
     text.textContent = msg.content;
+
     message.appendChild(text);
   }
 
   const time = document.createElement("span");
+
   time.className = "time";
 
   time.textContent = new Date(msg.created_at)
@@ -338,9 +363,13 @@ async function displayMessage(msg) {
     });
 
   message.appendChild(time);
+
   chatArea.appendChild(message);
 }
+
+// Load previous messages
 async function loadMessages() {
+
   const { data, error } = await supabase
     .from("messages")
     .select("*")
@@ -348,13 +377,13 @@ async function loadMessages() {
     .order("created_at", { ascending: true });
 
   if (error) {
-    console.error(error);
+    console.error("Messages loading error:", error);
     return;
   }
 
   chatArea.replaceChildren();
 
-  for (const msg of data) {
+  for (const msg of data || []) {
     await displayMessage(msg);
   }
 
@@ -363,8 +392,8 @@ async function loadMessages() {
 
 loadMessages();
 
-loadMessages();
-  supabase
+// Realtime messages
+supabase
   .channel('chat-' + conversationId)
   .on(
     'postgres_changes',
@@ -375,12 +404,17 @@ loadMessages();
       filter: 'conversation_id=eq.' + conversationId
     },
     async (payload) => {
-  await displayMessage(payload.new);
-  chatArea.scrollTop = chatArea.scrollHeight;
+
+      await displayMessage(payload.new);
+
+      chatArea.scrollTop = chatArea.scrollHeight;
     }
   )
   .subscribe();
+
+// Send text message
 async function sendMessage() {
+
   const text = messageInput.value.trim();
 
   if (!text) return;
@@ -400,14 +434,20 @@ async function sendMessage() {
 
   messageInput.value = "";
 }
-  messageInput.addEventListener("keydown", function(event) {
+
+document.getElementById("sendButton")
+  .addEventListener("click", sendMessage);
+
+messageInput.addEventListener("keydown", function(event) {
+
   if (event.key === "Enter") {
     sendMessage();
   }
 });
-document.getElementById("sendButton")
-  .addEventListener("click", sendMessage);
+
+// Upload image
 imageInput.addEventListener("change", async function() {
+
   const file = this.files[0];
 
   if (!file) return;
@@ -424,7 +464,8 @@ imageInput.addEventListener("change", async function() {
     return;
   }
 
-  const extension = file.name.split(".").pop().toLowerCase();
+  const extension =
+    file.name.split(".").pop().toLowerCase();
 
   const filePath =
     conversationId + "/" +
@@ -455,28 +496,35 @@ imageInput.addEventListener("change", async function() {
   this.value = "";
 });
 
-  if (messageError) {
-    alert("Image message failed: " + messageError.message);
-    return;
-  }
-
-  this.value = "";
-});
-  document.getElementById("closeViewer")
+// Close image viewer
+document.getElementById("closeViewer")
   .addEventListener("click", () => {
+
     document.getElementById("imageViewer")
       .classList.remove("active");
 
     document.getElementById("fullScreenImage").src = "";
   });
 
+// Tap outside image to close
 document.getElementById("imageViewer")
   .addEventListener("click", function(event) {
+
     if (event.target === this) {
+
       this.classList.remove("active");
+
       document.getElementById("fullScreenImage").src = "";
     }
   });
+
+// Tap full screen image to zoom
+document.getElementById("fullScreenImage")
+  .addEventListener("click", function() {
+
+    this.classList.toggle("zoomed");
+  });
+
 </script>
 
 </body>
