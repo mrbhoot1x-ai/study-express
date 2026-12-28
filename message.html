@@ -194,6 +194,15 @@ body {
   cursor: pointer;
   z-index: 2;
 }
+  .message-ticks {
+  font-size: 12px;
+  color: #aeb8c5;
+  margin-left: 5px;
+}
+
+.message-ticks.seen {
+  color: #34b7f1;
+}
 </style>
 </head>
 
@@ -246,6 +255,7 @@ const imageInput = document.getElementById("imageInput");
 
 const params = new URLSearchParams(window.location.search);
 const conversationId = params.get("conversation");
+  let partnerUserId = null;
 
 // Check login
 const { data: authData, error: authError } =
@@ -285,6 +295,7 @@ async function loadChatPartner() {
   }
 
   const partner = data[0];
+  partnerUserId = partner.user_id;
 
   document.getElementById("chatUsername").textContent =
     partner.username || "User";
@@ -351,7 +362,16 @@ async function displayMessage(msg) {
 
     message.appendChild(text);
   }
+// Message seen status
+if (msg.sender_id === user.id) {
+  const ticks = document.createElement("span");
 
+  ticks.className = "message-ticks";
+  ticks.id = "ticks-" + msg.id;
+  ticks.textContent = " ✓✓";
+
+  message.appendChild(ticks);
+        }
   const time = document.createElement("span");
 
   time.className = "time";
@@ -366,7 +386,63 @@ async function displayMessage(msg) {
 
   chatArea.appendChild(message);
 }
+// Mark received messages as read
+async function markMessagesAsRead() {
 
+  const { data, error } = await supabase
+    .from("messages")
+    .select("id")
+    .eq("conversation_id", conversationId)
+    .neq("sender_id", user.id);
+
+  if (error) {
+    console.error("Read status error:", error);
+    return;
+  }
+
+  if (!data || data.length === 0) return;
+
+  const reads = data.map(msg => ({
+    message_id: msg.id,
+    user_id: user.id
+  }));
+
+  const { error: insertError } = await supabase
+    .from("message_reads")
+    .upsert(reads, {
+      onConflict: "message_id,user_id",
+      ignoreDuplicates: true
+    });
+
+  if (insertError) {
+    console.error("Mark as read failed:", insertError);
+  }
+  }
+  // Update blue double ticks
+async function updateSeenTicks() {
+
+  if (!partnerUserId) return;
+
+  const { data, error } = await supabase
+    .from("message_reads")
+    .select("message_id")
+    .eq("user_id", partnerUserId);
+
+  if (error) {
+    console.error("Seen status error:", error);
+    return;
+  }
+
+  for (const read of data || []) {
+    const tick = document.getElementById(
+      "ticks-" + read.message_id
+    );
+
+    if (tick) {
+      tick.classList.add("seen");
+    }
+  }
+}
 // Load previous messages
 async function loadMessages() {
 
@@ -384,10 +460,12 @@ async function loadMessages() {
   chatArea.replaceChildren();
 
   for (const msg of data || []) {
-    await displayMessage(msg);
-  }
+  await displayMessage(msg);
+}
 
-  chatArea.scrollTop = chatArea.scrollHeight;
+await markMessagesAsRead();
+await updateSeenTicks();
+chatArea.scrollTop = chatArea.scrollHeight;
 }
 
 loadMessages();
@@ -405,9 +483,13 @@ supabase
     },
     async (payload) => {
 
-      await displayMessage(payload.new);
+  await displayMessage(payload.new);
 
-      chatArea.scrollTop = chatArea.scrollHeight;
+  if (payload.new.sender_id !== user.id) {
+    await markMessagesAsRead();
+  }
+
+  chatArea.scrollTop = chatArea.scrollHeight;
     }
   )
   .subscribe();
