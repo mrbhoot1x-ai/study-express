@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1265cc">
+<title>Free Classes - Study Express</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#f2f6fc;
+ color:#172b46;
+ padding-bottom:85px;
+}
+
+header{
+ background:#1265cc;
+ color:white;
+ padding:22px 18px;
+ border-radius:0 0 22px 22px;
+}
+
+header h2{font-size:23px}
+header p{font-size:13px;margin-top:7px;color:#dceaff}
+
+main{padding:20px 16px}
+
+.heading{font-size:20px;font-weight:bold}
+.subheading{font-size:13px;color:#8491a4;margin-top:6px;margin-bottom:20px}
+
+#classList{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+}
+
+.card{
+ background:white;
+ border-radius:15px;
+ overflow:hidden;
+ box-shadow:0 4px 15px #17385d0b;
+ cursor:pointer;
+}
+
+.card img{
+ width:100%;
+ height:115px;
+ object-fit:cover;
+ background:#e5edf8;
+}
+
+.card-content{padding:11px}
+.card h3{font-size:14px;margin-bottom:6px}
+.card p{font-size:12px;color:#8491a4}
+
+.status{
+ grid-column:1/-1;
+ text-align:center;
+ color:#8491a4;
+ padding:30px 10px;
+}
+
+nav{
+ position:fixed;
+ bottom:0;left:0;width:100%;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:12px 5px 15px;
+ box-shadow:0 -4px 20px #18375d12;
+}
+
+nav a{
+ text-decoration:none;
+ color:#8491a4;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ font-size:12px;
+}
+
+nav .active{color:#1265cc;font-weight:bold}
+nav span{font-size:23px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Free Classes</h2>
+<p>Learn. Connect. Grow.</p>
+</header>
+
+<main>
+<div class="heading">Available Classes</div>
+<div class="subheading">Watch free learning videos</div>
+
+<div id="classList">
+<div class="status">Loading classes...</div>
+</div>
+</main>
+
+<nav>
+<a href="home.html">
+<span>⌂</span>Home
+</a>
+
+<a href="chat.html">
+<span>֍</span>AI
+</a>
+
+<a href="profile.html">
+<span>♙</span>Profile
+</a>
+</nav>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const classList = document.getElementById('classList');
+
+async function loadClasses(){
+
+ const {data,error} = await supabase
+ .from('classes')
+ .select('*')
+ .order('created_at',{ascending:false});
+
+ if(error){
+  classList.innerHTML =
+  '<div class="status">Classes load nahi ho paayi.</div>';
+  console.error(error);
+  return;
+ }
+
+ if(!data || data.length===0){
+  classList.innerHTML =
+  '<div class="status">Abhi koi class available nahi hai.</div>';
+  return;
+ }
+
+ classList.innerHTML = '';
+
+ data.forEach(item=>{
+
+  const card = document.createElement('div');
+  card.className='card';
+
+  const img = document.createElement('img');
+  img.src=item.thumbnail_url;
+  img.alt=item.title;
+  img.onerror=()=>{img.style.display='none'};
+
+  const content=document.createElement('div');
+  content.className='card-content';
+
+  const title=document.createElement('h3');
+  title.textContent=item.title;
+
+  const subject=document.createElement('p');
+  subject.textContent=item.subject;
+
+  content.append(title,subject);
+  card.append(img,content);
+
+  card.addEventListener('click',()=>{
+   window.location.href='video.html?id='+encodeURIComponent(item.id);
+  });
+
+  classList.appendChild(card);
+ });
+}
+
+loadClasses();
+</script>
+
+</body>
+</html>
