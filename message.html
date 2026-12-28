@@ -66,19 +66,19 @@ body {
 
 .chat-area {
   flex: 1;
-  padding: 15px;
+  padding: 10px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 7px;
 }
 
 .message {
   max-width: 78%;
-  padding: 11px 14px;
-  border-radius: 15px;
+  padding: 7px 9px;
+  border-radius: 12px;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -95,22 +95,47 @@ body {
   border-bottom-right-radius: 4px;
 }
 
+.message-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 3px;
+  min-height: 12px;
+}
+
 .time {
-  display: block;
-  font-size: 10px;
-  opacity: 0.7;
-  text-align: right;
-  margin-top: 5px;
+  display: inline-block;
+  font-size: 9px;
+  line-height: 1;
+  color: #aeb8c5;
+  opacity: 1;
+}
+
+.sent .time {
+  color: #d6e5fa;
+}
+
+.message-ticks {
+  font-size: 11px;
+  line-height: 1;
+  color: #d6e5fa;
+  letter-spacing: -2px;
+  margin-right: 2px;
+}
+
+.message-ticks.seen {
+  color: #65d5ff;
 }
 
 .chat-image {
   display: block;
-  max-width: 220px;
-  max-height: 260px;
+  max-width: 180px;
+  max-height: 200px;
   width: auto;
   height: auto;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -194,15 +219,6 @@ body {
   cursor: pointer;
   z-index: 2;
 }
-  .message-ticks {
-  font-size: 12px;
-  color: #aeb8c5;
-  margin-left: 5px;
-}
-
-.message-ticks.seen {
-  color: #34b7f1;
-}
 </style>
 </head>
 
@@ -255,7 +271,8 @@ const imageInput = document.getElementById("imageInput");
 
 const params = new URLSearchParams(window.location.search);
 const conversationId = params.get("conversation");
-  let partnerUserId = null;
+
+let partnerUserId = null;
 
 // Check login
 const { data: authData, error: authError } =
@@ -295,6 +312,7 @@ async function loadChatPartner() {
   }
 
   const partner = data[0];
+
   partnerUserId = partner.user_id;
 
   document.getElementById("chatUsername").textContent =
@@ -308,24 +326,6 @@ async function loadChatPartner() {
 }
 
 await loadChatPartner();
-  // Listen for message seen updates
-if (partnerUserId) {
-  supabase
-    .channel("seen-" + conversationId)
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "message_reads",
-        filter: "user_id=eq." + partnerUserId
-      },
-      async () => {
-        await updateSeenTicks();
-      }
-    )
-    .subscribe();
-}
 
 console.log("Conversation ID:", conversationId);
 
@@ -380,16 +380,24 @@ async function displayMessage(msg) {
 
     message.appendChild(text);
   }
-// Message seen status
-if (msg.sender_id === user.id) {
-  const ticks = document.createElement("span");
 
-  ticks.className = "message-ticks";
-  ticks.id = "ticks-" + msg.id;
-  ticks.textContent = " ✓✓";
+  // Message footer
+  const footer = document.createElement("div");
+  footer.className = "message-footer";
 
-  message.appendChild(ticks);
-        }
+  // Seen ticks
+  if (msg.sender_id === user.id) {
+
+    const ticks = document.createElement("span");
+
+    ticks.className = "message-ticks";
+    ticks.id = "ticks-" + msg.id;
+    ticks.textContent = "✓✓";
+
+    footer.appendChild(ticks);
+  }
+
+  // Message time
   const time = document.createElement("span");
 
   time.className = "time";
@@ -400,10 +408,13 @@ if (msg.sender_id === user.id) {
       minute: "2-digit"
     });
 
-  message.appendChild(time);
+  footer.appendChild(time);
+
+  message.appendChild(footer);
 
   chatArea.appendChild(message);
 }
+
 // Mark received messages as read
 async function markMessagesAsRead() {
 
@@ -435,8 +446,9 @@ async function markMessagesAsRead() {
   if (insertError) {
     console.error("Mark as read failed:", insertError);
   }
-  }
-  // Update blue double ticks
+}
+
+// Update blue double ticks
 async function updateSeenTicks() {
 
   if (!partnerUserId) return;
@@ -452,6 +464,7 @@ async function updateSeenTicks() {
   }
 
   for (const read of data || []) {
+
     const tick = document.getElementById(
       "ticks-" + read.message_id
     );
@@ -461,6 +474,7 @@ async function updateSeenTicks() {
     }
   }
 }
+
 // Load previous messages
 async function loadMessages() {
 
@@ -478,15 +492,36 @@ async function loadMessages() {
   chatArea.replaceChildren();
 
   for (const msg of data || []) {
-  await displayMessage(msg);
+    await displayMessage(msg);
+  }
+
+  await markMessagesAsRead();
+  await updateSeenTicks();
+
+  chatArea.scrollTop = chatArea.scrollHeight;
 }
 
-await markMessagesAsRead();
-await updateSeenTicks();
-chatArea.scrollTop = chatArea.scrollHeight;
-}
+await loadMessages();
 
-loadMessages();
+// Listen for message seen updates
+if (partnerUserId) {
+
+  supabase
+    .channel("seen-" + conversationId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "message_reads",
+        filter: "user_id=eq." + partnerUserId
+      },
+      async () => {
+        await updateSeenTicks();
+      }
+    )
+    .subscribe();
+}
 
 // Realtime messages
 supabase
@@ -501,13 +536,15 @@ supabase
     },
     async (payload) => {
 
-  await displayMessage(payload.new);
+      await displayMessage(payload.new);
 
-  if (payload.new.sender_id !== user.id) {
-    await markMessagesAsRead();
-  }
+      if (payload.new.sender_id !== user.id) {
+        await markMessagesAsRead();
+      }
 
-  chatArea.scrollTop = chatArea.scrollHeight;
+      await updateSeenTicks();
+
+      chatArea.scrollTop = chatArea.scrollHeight;
     }
   )
   .subscribe();
