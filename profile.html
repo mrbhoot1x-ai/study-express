@@ -6,73 +6,292 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1265cc">
 <title>Study Express - Profile</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#f2f6fc;
- font-family:Arial,sans-serif;color:#172b46;
+ margin:0;
+ background:#f2f6fc;
+ font-family:Arial,sans-serif;
+ color:#172b46;
  padding-bottom:85px;
+ transition:background .2s,color .2s;
 }
+
 header{
- background:#1265cc;color:white;
- padding:24px 20px;border-radius:0 0 22px 22px;
+ background:#1265cc;
+ color:white;
+ padding:24px 20px;
+ border-radius:0 0 22px 22px;
 }
+
 header h2{margin:0;font-size:24px}
+
 main{padding:22px 17px}
+
 .profile{
- background:white;border-radius:18px;
- padding:27px 18px;text-align:center;
+ background:white;
+ border-radius:18px;
+ padding:27px 18px;
+ text-align:center;
  box-shadow:0 5px 20px #17385d0b;
 }
+
 .avatar{
- width:90px;height:90px;border-radius:50%;
- background:#e5f0ff;color:#1265cc;
- display:flex;align-items:center;
- justify-content:center;font-size:40px;
+ width:90px;
+ height:90px;
+ border-radius:50%;
+ background:#e5f0ff;
+ color:#1265cc;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:40px;
  margin:0 auto 15px;
+ overflow:hidden;
 }
+
+.avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
 .profile h3{margin:0;font-size:21px}
+
 .profile p{color:#8995a6;font-size:13px}
+
 .idbox{
- background:#f1f6fd;border-radius:12px;
- padding:13px;margin-top:18px;
+ background:#f1f6fd;
+ border-radius:12px;
+ padding:13px;
+ margin-top:18px;
 }
+
 .idbox small{color:#8290a3;font-size:11px}
+
 .idbox strong{
- display:block;color:#1265cc;
- font-size:20px;letter-spacing:2px;margin-top:7px;
+ display:block;
+ color:#1265cc;
+ font-size:20px;
+ letter-spacing:2px;
+ margin-top:7px;
 }
+
 .section{margin-top:23px}
-.section h3{font-size:16px;margin-bottom:12px}
+
+.section h3{
+ font-size:16px;
+ margin-bottom:12px;
+}
+
 .item{
- background:white;padding:17px;
- border-radius:12px;margin-bottom:10px;
- display:flex;align-items:center;
- gap:12px;font-size:14px;
+ background:white;
+ padding:19px 17px;
+ border-radius:16px;
+ margin-bottom:10px;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ font-size:15px;
+ cursor:pointer;
 }
-.item span{font-size:21px}
-.item .arrow{margin-left:auto;color:#9aa5b4}
+
+.item span{font-size:23px}
+
+.item .arrow{
+ margin-left:auto;
+ color:#9aa5b4;
+ font-size:25px;
+}
+
 .logout{
- width:100%;padding:15px;
- background:#fff0f0;color:#d43b3b;
- border:0;border-radius:12px;
- font-size:15px;font-weight:bold;margin-top:12px;
+ width:100%;
+ padding:17px;
+ background:#fff0f0;
+ color:#d43b3b;
+ border:0;
+ border-radius:15px;
+ font-size:16px;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
 }
+
 nav{
- position:fixed;bottom:0;left:0;width:100%;
- background:white;display:flex;
- justify-content:space-around;padding:12px 5px 15px;
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:12px 5px 15px;
  box-shadow:0 -4px 20px #18375d12;
+ z-index:10;
 }
+
 nav a{
- text-decoration:none;color:#8491a4;
- display:flex;flex-direction:column;
- align-items:center;gap:5px;font-size:12px;
+ text-decoration:none;
+ color:#8491a4;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ font-size:12px;
 }
+
 nav .active{color:#1265cc;font-weight:bold}
+
 nav span{font-size:23px}
+
+/* Popup */
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0008;
+ z-index:100;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+}
+
+.modal.active{display:flex}
+
+.modal-box{
+ background:white;
+ width:100%;
+ max-width:400px;
+ border-radius:18px;
+ padding:22px;
+ max-height:85vh;
+ overflow-y:auto;
+}
+
+.modal-box h3{
+ margin:0 0 18px;
+ font-size:20px;
+}
+
+.modal-box label{
+ display:block;
+ font-size:13px;
+ margin:13px 0 7px;
+ color:#53647a;
+}
+
+.modal-box input{
+ width:100%;
+ padding:13px;
+ border:1px solid #dce3ed;
+ border-radius:10px;
+ outline:none;
+ font-size:15px;
+}
+
+.modal-box input:focus{
+ border-color:#1265cc;
+}
+
+.primary-btn{
+ width:100%;
+ background:#1265cc;
+ color:white;
+ border:0;
+ border-radius:10px;
+ padding:14px;
+ font-size:15px;
+ font-weight:bold;
+ margin-top:18px;
+ cursor:pointer;
+}
+
+.secondary-btn{
+ width:100%;
+ background:#edf2f8;
+ color:#263b55;
+ border:0;
+ border-radius:10px;
+ padding:13px;
+ font-size:14px;
+ margin-top:9px;
+ cursor:pointer;
+}
+
+.close-btn{
+ float:right;
+ border:0;
+ background:none;
+ font-size:25px;
+ color:#8390a2;
+ cursor:pointer;
+}
+
+.message-info{
+ font-size:13px;
+ color:#75849a;
+ line-height:1.5;
+ margin-top:10px;
+}
+
+.setting-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:15px 0;
+ border-bottom:1px solid #edf0f5;
+}
+
+/* Dark theme */
+body.dark{
+ background:#101b2b;
+ color:#e8eef8;
+}
+
+body.dark .profile,
+body.dark .item,
+body.dark nav{
+ background:#1c2b40;
+ color:#e8eef8;
+}
+
+body.dark .idbox{
+ background:#263951;
+}
+
+body.dark .idbox small,
+body.dark .profile p{
+ color:#a9b8ca;
+}
+
+body.dark .modal-box{
+ background:#1c2b40;
+ color:#e8eef8;
+}
+
+body.dark .modal-box input{
+ background:#263951;
+ color:white;
+ border-color:#40536c;
+}
+
+body.dark .modal-box label{
+ color:#bdc9d9;
+}
+
+body.dark .secondary-btn{
+ background:#34475f;
+ color:white;
+}
+
+body.dark .setting-row{
+ border-color:#34475f;
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -82,100 +301,458 @@ nav span{font-size:23px}
 <main>
 
 <div class="profile">
-<div class="avatar">👤</div>
-<h3>Study Express User</h3>
+
+<div class="avatar" id="avatar">👤</div>
+
+<h3 id="profileName">Loading...</h3>
 <p>Welcome to Study Express</p>
 
 <div class="idbox">
 <small>YOUR UNIQUE USER ID</small>
-<strong>XXXXXXXXXX</strong>
+<strong id="profileID">Loading...</strong>
 </div>
+
 </div>
 
 <div class="section">
 <h3>Account</h3>
 
-<div class="item">
-<span>👤</span> Edit Profile
+<div class="item" id="editProfile">
+<span>👤</span>
+Edit Profile
 <span class="arrow">›</span>
 </div>
 
-<div class="item">
-<span>✉️</span> Email Address
+<div class="item" id="emailOption">
+<span>✉️</span>
+Email Address
 <span class="arrow">›</span>
 </div>
 
-<div class="item">
-<span>🔒</span> Privacy & Security
+<div class="item" id="securityOption">
+<span>🔒</span>
+Privacy & Security
 <span class="arrow">›</span>
 </div>
 
-<div class="item">
-<span>⚙️</span> Settings
+<div class="item" id="settingsOption">
+<span>⚙️</span>
+Settings
 <span class="arrow">›</span>
 </div>
 
-<button class="logout">Log Out</button>
-</div>
+<button class="logout" id="logoutButton">
+Log Out
+</button>
 
+</div>
 </main>
 
 <nav>
 <a href="home.html">
 <span>⌂</span>Home
 </a>
+
 <a href="chat.html">
 <span>✉</span>AI
 </a>
+
 <a href="profile.html" class="active">
 <span>◉</span>Profile
 </a>
 </nav>
 
+
+<!-- Edit Profile Popup -->
+<div class="modal" id="editModal">
+<div class="modal-box">
+
+<button class="close-btn" data-close>×</button>
+<h3>Edit Profile</h3>
+
+<label>Username</label>
+<input id="editUsername" type="text" maxlength="40"
+placeholder="Enter your username">
+
+<button class="primary-btn" id="saveProfile">
+Save Changes
+</button>
+
+<button class="secondary-btn" data-close>
+Cancel
+</button>
+
+</div>
+</div>
+
+
+<!-- Email Popup -->
+<div class="modal" id="emailModal">
+<div class="modal-box">
+
+<button class="close-btn" data-close>×</button>
+<h3>Email Address</h3>
+
+<label>Current Email</label>
+<input id="currentEmail" type="email" readonly>
+
+<label>New Email Address</label>
+<input id="newEmail" type="email"
+placeholder="Enter new email">
+
+<p class="message-info">
+A confirmation email may be sent to verify your new email address.
+</p>
+
+<button class="primary-btn" id="changeEmail">
+Update Email
+</button>
+
+<button class="secondary-btn" data-close>
+Cancel
+</button>
+
+</div>
+</div>
+
+
+<!-- Security Popup -->
+<div class="modal" id="securityModal">
+<div class="modal-box">
+
+<button class="close-btn" data-close>×</button>
+<h3>Privacy & Security</h3>
+
+<label>New Password</label>
+<input id="newPassword" type="password"
+placeholder="Enter new password">
+
+<label>Confirm New Password</label>
+<input id="confirmPassword" type="password"
+placeholder="Confirm new password">
+
+<p class="message-info">
+Choose a strong password with at least 8 characters.
+</p>
+
+<button class="primary-btn" id="changePassword">
+Update Password
+</button>
+
+<button class="secondary-btn" data-close>
+Cancel
+</button>
+
+</div>
+</div>
+
+
+<!-- Settings Popup -->
+<div class="modal" id="settingsModal">
+<div class="modal-box">
+
+<button class="close-btn" data-close>×</button>
+<h3>Settings</h3>
+
+<div class="setting-row">
+<span>Dark Mode</span>
+<input type="checkbox" id="darkMode"
+style="width:22px;height:22px">
+</div>
+
+<p class="message-info">
+Change the appearance of your Study Express profile page.
+</p>
+
+<button class="secondary-btn" data-close>
+Done
+</button>
+
+</div>
+</div>
+
+
+<!-- Logout Popup -->
+<div class="modal" id="logoutModal">
+<div class="modal-box">
+
+<h3>Log Out?</h3>
+<p class="message-info">
+Are you sure you want to log out of Study Express?
+</p>
+
+<button class="primary-btn" id="confirmLogout">
+Yes, Log Out
+</button>
+
+<button class="secondary-btn" data-close>
+Cancel
+</button>
+
+</div>
+</div>
+
+
 <script type="module">
+
 import { supabase } from './supabase.js';
 
+let currentUser = null;
+let profileData = null;
+
+const $ = id => document.getElementById(id);
+
+
+// Popup functions
+function openModal(id) {
+  $(id).classList.add("active");
+}
+
+function closeAllModals() {
+  document.querySelectorAll(".modal").forEach(modal => {
+    modal.classList.remove("active");
+  });
+}
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", closeAllModals);
+});
+
+document.querySelectorAll(".modal").forEach(modal => {
+  modal.addEventListener("click", event => {
+    if (event.target === modal) {
+      closeAllModals();
+    }
+  });
+});
+
+
+// Load profile
 async function loadProfile() {
-  const { data: { user }, error: authError } =
+
+  const { data: authData, error: authError } =
     await supabase.auth.getUser();
 
-  if (authError || !user) {
-    window.location.href = 'index.html';
+  currentUser = authData?.user;
+
+  if (authError || !currentUser) {
+    window.location.href = "index.html";
     return;
   }
 
   const { data, error } = await supabase
-    .from('profiles')
-    .select('username, email, user_code, avatar_url')
-    .eq('user_id', user.id)
+    .from("profiles")
+    .select("username, email, user_code, avatar_url")
+    .eq("user_id", currentUser.id)
     .single();
 
   if (error) {
-    alert('Profile load error: ' + error.message);
+    alert("Profile load error: " + error.message);
     return;
   }
 
-  document.querySelectorAll('body *').forEach(element => {
-    if (element.children.length === 0) {
-      if (element.textContent.trim() === 'Study Express User') {
-        element.textContent = data.username || 'User';
-      }
+  profileData = data;
 
-      if (element.textContent.includes('XXXXXXXXXX')) {
-        element.textContent = data.user_code || 'ID unavailable';
-      }
-    }
-  });
+  $("profileName").textContent =
+    data.username || "User";
+
+  $("profileID").textContent =
+    data.user_code || "ID unavailable";
+
+  $("currentEmail").value =
+    currentUser.email || data.email || "";
+
+  $("editUsername").value =
+    data.username || "";
+
+  // Show saved profile image if available
+  if (data.avatar_url) {
+    const img = document.createElement("img");
+    img.src = data.avatar_url;
+    img.alt = "Profile Photo";
+    $("avatar").replaceChildren(img);
+  } else {
+    $("avatar").textContent =
+      (data.username || "U").charAt(0).toUpperCase();
+  }
 }
 
-window.logoutUser = async function() {
-  await supabase.auth.signOut();
-  window.location.href = 'index.html';
-};
 
-loadProfile();
+// Edit Profile
+$("editProfile").addEventListener("click", () => {
+  $("editUsername").value =
+    profileData?.username || "";
+
+  openModal("editModal");
+});
+
+$("saveProfile").addEventListener("click", async () => {
+
+  const username = $("editUsername").value.trim();
+
+  if (!username) {
+    alert("Please enter a username.");
+    return;
+  }
+
+  $("saveProfile").disabled = true;
+  $("saveProfile").textContent = "Saving...";
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ username: username })
+    .eq("user_id", currentUser.id);
+
+  $("saveProfile").disabled = false;
+  $("saveProfile").textContent = "Save Changes";
+
+  if (error) {
+    alert("Profile update failed: " + error.message);
+    return;
+  }
+
+  alert("Profile updated successfully!");
+  closeAllModals();
+  await loadProfile();
+});
+
+
+// Email Address
+$("emailOption").addEventListener("click", () => {
+  $("currentEmail").value = currentUser?.email || "";
+  $("newEmail").value = "";
+  openModal("emailModal");
+});
+
+$("changeEmail").addEventListener("click", async () => {
+
+  const email = $("newEmail").value.trim();
+
+  if (!email) {
+    alert("Please enter a new email address.");
+    return;
+  }
+
+  if (email === currentUser.email) {
+    alert("This is already your current email.");
+    return;
+  }
+
+  $("changeEmail").disabled = true;
+  $("changeEmail").textContent = "Updating...";
+
+  const { error } = await supabase.auth.updateUser({
+    email: email
+  });
+
+  $("changeEmail").disabled = false;
+  $("changeEmail").textContent = "Update Email";
+
+  if (error) {
+    alert("Email update failed: " + error.message);
+    return;
+  }
+
+  alert("Email update requested. Please check your email for confirmation.");
+
+  closeAllModals();
+});
+
+
+// Privacy & Security
+$("securityOption").addEventListener("click", () => {
+  $("newPassword").value = "";
+  $("confirmPassword").value = "";
+  openModal("securityModal");
+});
+
+$("changePassword").addEventListener("click", async () => {
+
+  const password = $("newPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if (password.length < 8) {
+    alert("Password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirm) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  $("changePassword").disabled = true;
+  $("changePassword").textContent = "Updating...";
+
+  const { error } = await supabase.auth.updateUser({
+    password: password
+  });
+
+  $("changePassword").disabled = false;
+  $("changePassword").textContent = "Update Password";
+
+  if (error) {
+    alert("Password update failed: " + error.message);
+    return;
+  }
+
+  alert("Password updated successfully!");
+
+  closeAllModals();
+});
+
+
+// Settings - Dark Mode
+const savedTheme = localStorage.getItem("studyExpressTheme");
+
+if (savedTheme === "dark") {
+  document.body.classList.add("dark");
+  $("darkMode").checked = true;
+}
+
+$("settingsOption").addEventListener("click", () => {
+  openModal("settingsModal");
+});
+
+$("darkMode").addEventListener("change", function() {
+
+  if (this.checked) {
+    document.body.classList.add("dark");
+    localStorage.setItem("studyExpressTheme", "dark");
+  } else {
+    document.body.classList.remove("dark");
+    localStorage.setItem("studyExpressTheme", "light");
+  }
+});
+
+
+// Logout
+$("logoutButton").addEventListener("click", () => {
+  openModal("logoutModal");
+});
+
+$("confirmLogout").addEventListener("click", async () => {
+
+  $("confirmLogout").disabled = true;
+  $("confirmLogout").textContent = "Logging out...";
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    $("confirmLogout").disabled = false;
+    $("confirmLogout").textContent = "Yes, Log Out";
+    return;
+  }
+
+  window.location.href = "index.html";
+});
+
+
+// Start
+await loadProfile();
+
 </script>
-</body>
 
 </body>
 </html>
