@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1265cc">
+<title>Watch Class - Study Express</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f6fc;color:#172b46;padding-bottom:80px}
+header{background:#1265cc;color:white;padding:20px 18px}
+header h2{font-size:21px}
+main{padding:18px 15px}
+#title{font-size:19px;font-weight:bold;margin-bottom:8px}
+#subject{font-size:13px;color:#8491a4;margin-bottom:18px}
+.player{width:100%;aspect-ratio:16/9;background:#111;border-radius:13px;overflow:hidden}
+iframe{width:100%;height:100%;border:0}
+#status{text-align:center;color:#8491a4;padding:25px}
+.back{display:inline-block;margin-top:20px;color:#1265cc;text-decoration:none;font-weight:bold}
+</style>
+</head>
+
+<body>
+<header>
+<h2>Study Express</h2>
+</header>
+
+<main>
+<div id="status">Loading video...</div>
+<div id="content" style="display:none">
+<div id="title"></div>
+<div id="subject"></div>
+<div class="player">
+<iframe id="player" allowfullscreen
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+</iframe>
+</div>
+<a class="back" href="classes.html">← Back to Classes</a>
+</div>
+</main>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const status = document.getElementById('status');
+const content = document.getElementById('content');
+
+function getVideoId(url){
+ try{
+  const link = new URL(url);
+  if(link.hostname.includes('youtu.be')){
+   return link.pathname.slice(1);
+  }
+  if(link.searchParams.get('v')){
+   return link.searchParams.get('v');
+  }
+  if(link.pathname.includes('/embed/')){
+   return link.pathname.split('/embed/')[1].split('/')[0];
+  }
+ }catch(e){}
+ return null;
+}
+
+async function loadVideo(){
+ const id = new URLSearchParams(window.location.search).get('id');
+
+ if(!id){
+  status.textContent='Video nahi mila.';
+  return;
+ }
+
+ const {data,error} = await supabase
+  .from('classes')
+  .select('title,subject,video_url')
+  .eq('id',id)
+  .single();
+
+ if(error || !data){
+  status.textContent='Class load nahi ho paayi.';
+  console.error(error);
+  return;
+ }
+
+ const videoId = getVideoId(data.video_url);
+
+ if(!videoId){
+  status.textContent='YouTube video URL sahi nahi hai.';
+  return;
+ }
+
+ document.getElementById('title').textContent=data.title;
+ document.getElementById('subject').textContent=data.subject;
+ document.getElementById('player').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId);
+
+ status.style.display='none';
+ content.style.display='block';
+}
+
+loadVideo();
+</script>
+</body>
+</html>
