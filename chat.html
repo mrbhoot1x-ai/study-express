@@ -6,133 +6,276 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1265cc">
 <title>Study Express - Chat</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#f4f7fc;
- font-family:Arial,sans-serif;color:#172b46;
- padding-bottom:80px;
+ margin:0;
+ background:#f4f7fc;
+ font-family:Arial,sans-serif;
+ color:#172b46;
+ padding-bottom:85px;
 }
+
 header{
- background:#1265cc;color:white;
+ background:#1265cc;
+ color:white;
  padding:23px 20px 25px;
  border-radius:0 0 22px 22px;
 }
+
 header h2{margin:0;font-size:24px}
 header p{margin:7px 0 0;color:#dceaff;font-size:13px}
+
 main{padding:20px 16px}
+
 .search{
- display:flex;align-items:center;
- background:white;border-radius:13px;
- padding:0 13px;border:1px solid #e2e9f2;
- margin-bottom:22px;
+ display:flex;
+ align-items:center;
+ background:white;
+ border-radius:13px;
+ padding:0 13px;
+ border:1px solid #e2e9f2;
+ margin-bottom:12px;
 }
+
 .search span{font-size:20px;color:#8491a4}
+
 .search input{
- border:0;outline:none;background:transparent;
- width:100%;padding:16px 10px;font-size:14px;
+ border:0;
+ outline:none;
+ background:transparent;
+ width:100%;
+ padding:16px 10px;
+ font-size:14px;
 }
-h3{font-size:17px;margin:22px 0 14px}
+
+h3{
+ font-size:17px;
+ margin:25px 0 14px;
+}
+
+#searchResults{
+ margin-bottom:18px;
+}
+
+.search-result{
+ background:white;
+ border-radius:12px;
+ padding:13px;
+ margin-bottom:8px;
+}
+
+.search-result p{
+ margin:5px 0;
+ font-size:13px;
+}
+
+.search-result button{
+ border:0;
+ background:#1265cc;
+ color:white;
+ padding:10px 13px;
+ border-radius:8px;
+ font-weight:bold;
+ margin-top:8px;
+}
 
 .request{
  background:white;
- padding:9px;
- border-radius:10px;
+ padding:10px;
+ border-radius:12px;
  display:flex;
  align-items:center;
- gap:9px;
- margin-bottom:8px;
+ gap:10px;
+ margin-bottom:9px;
 }
+
 .avatar{
- width:38px;
- height:38px;
+ width:45px;
+ height:45px;
  border-radius:50%;
  background:#e3efff;
  color:#1265cc;
  display:flex;
  align-items:center;
  justify-content:center;
- font-size:17px;
+ font-size:20px;
  flex-shrink:0;
 }
+
 .request-content{
  flex:1;
  min-width:0;
 }
-.request-content strong{
- font-size:13px;
-}
+
+.request-content strong{font-size:13px}
+
 .request-content p{
  font-size:11px;
  color:#8491a4;
- margin:3px 0;
+ margin:4px 0;
 }
+
 .actions{
  display:flex;
  gap:6px;
- margin-top:6px;
+ margin-top:7px;
 }
+
 .actions button{
  border:0;
  border-radius:6px;
- padding:6px 10px;
+ padding:7px 10px;
  font-size:11px;
  font-weight:bold;
 }
 
 .accept{background:#1265cc;color:white}
 .reject{background:#edf1f6;color:#526176}
-.request-content{flex:1}
+
+.request-identity{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ flex-wrap:wrap;
+}
+
+.request-identity .actions{margin:0}
+
 .chat{
- display:flex;align-items:center;gap:12px;
- padding:14px 4px;border-bottom:1px solid #e8edf4;
- background:transparent;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ background:white;
+ border-radius:16px;
+ padding:14px 13px;
+ margin-bottom:10px;
+ cursor:pointer;
+ border:1px solid #edf1f7;
 }
-.chat .info p{margin-top:5px}
-.time{font-size:11px;color:#9aa5b4}
+
+.chat .avatar{
+ width:52px;
+ height:52px;
+ font-size:22px;
+}
+
+.chat-info{
+ flex:1;
+ min-width:0;
+}
+
+.chat-name{
+ font-size:14px;
+ font-weight:bold;
+ color:#172b46;
+}
+
+.chat-id{
+ font-size:11px;
+ color:#8793a4;
+ margin-top:4px;
+}
+
+.chat-preview{
+ font-size:12px;
+ color:#8491a4;
+ margin-top:7px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+
+.chat.unread .chat-preview{
+ color:#1265cc;
+ font-weight:bold;
+}
+
+.chat-right{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-end;
+ justify-content:center;
+ gap:9px;
+ min-width:42px;
+}
+
+.time{
+ font-size:10px;
+ color:#9aa5b4;
+ white-space:nowrap;
+}
+
+.unread-badge{
+ min-width:21px;
+ height:21px;
+ padding:0 6px;
+ border-radius:20px;
+ background:#dceeff;
+ color:#1265cc;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:11px;
+ font-weight:bold;
+}
+
 .empty{
- text-align:center;padding:20px;
- color:#8794a6;font-size:13px;
+ text-align:center;
+ padding:20px;
+ color:#8794a6;
+ font-size:13px;
 }
+
 nav{
- position:fixed;bottom:0;left:0;width:100%;
- background:white;display:flex;
- justify-content:space-around;padding:12px 5px 15px;
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:12px 5px 15px;
  box-shadow:0 -4px 20px #18375d12;
+ z-index:10;
 }
+
 nav a{
- text-decoration:none;color:#8491a4;
- display:flex;flex-direction:column;
- align-items:center;gap:5px;font-size:12px;
+ text-decoration:none;
+ color:#8491a4;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:5px;
+ font-size:12px;
+ position:relative;
 }
+
 nav .active{color:#1265cc;font-weight:bold}
 nav span{font-size:23px}
- 
-.request-identity{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-  flex-wrap:nowrap;
-}
 
-.request-identity strong{
-  font-size:13px;
+.nav-badge{
+ position:absolute;
+ top:-5px;
+ right:-10px;
+ background:#1265cc;
+ color:white;
+ border-radius:20px;
+ min-width:17px;
+ height:17px;
+ padding:0 4px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:10px;
+ font-weight:bold;
 }
-
-.request-identity p{
-  margin:0;
-  font-size:11px;
-  white-space:nowrap;
-}
-
-.request-identity .actions{
-  margin:0;
-  flex-shrink:0;
-}
- 
 </style>
 </head>
+
 <body>
 
 <header>
@@ -145,26 +288,20 @@ nav span{font-size:23px}
 <div class="search">
 <span>⌕</span>
 <input
-  type="text"
-  id="userSearch"
-  maxlength="10"
-  placeholder="Search by 10-digit User ID"
+ type="text"
+ id="userSearch"
+ maxlength="10"
+ placeholder="Search by 10-digit User ID"
 >
-
-<div id="searchResults"></div>
- 
- 
- 
 </div>
 
+<div id="searchResults"></div>
 
 <h3>Message Requests</h3>
 <div id="incomingRequests"></div>
 
 <h3>Recent Chats</h3>
 <div id="recentChats"></div>
-Your conversations will appear here.
-</div>
 
 </main>
 
@@ -172,9 +309,12 @@ Your conversations will appear here.
 <a href="home.html">
 <span>⌂</span>Home
 </a>
+
 <a href="chat.html" class="active">
 <span>✉</span>AI
+<div id="navUnreadBadge"></div>
 </a>
+
 <a href="profile.html">
 <span>◉</span>Profile
 </a>
@@ -186,228 +326,447 @@ import { supabase } from './supabase.js';
 const searchInput = document.getElementById('userSearch');
 const results = document.getElementById('searchResults');
 const recentChats = document.getElementById('recentChats');
+const incomingRequests = document.getElementById('incomingRequests');
+
 let currentUser;
+let refreshTimer;
 
-async function initSearch() {
-  const { data: { user }, error } = await supabase.auth.getUser();
+async function initApp(){
 
-  if (error || !user) {
-    window.location.href = 'index.html';
+  const {data:{user},error} = await supabase.auth.getUser();
+
+  if(error || !user){
+    window.location.href='index.html';
     return;
   }
 
-  currentUser = user;
+  currentUser=user;
+
+  await loadIncomingRequests();
+  await loadRecentChats();
+
+  setupRealtime();
 }
 
-initSearch();
-async function loadIncomingRequests() {
-  const container = document.getElementById('incomingRequests');
-  container.replaceChildren();
 
-  const { data, error } = await supabase.rpc(
-    'get_incoming_requests'
-  );
+// TIME FORMAT
+function formatChatTime(value){
 
-  if (error) {
-    container.textContent = 'Requests load failed: ' + error.message;
-    return;
+  if(!value) return '';
+
+  const date=new Date(value);
+  const now=new Date();
+
+  if(date.toDateString()===now.toDateString()){
+    return date.toLocaleTimeString([],{
+      hour:'numeric',
+      minute:'2-digit'
+    });
   }
 
-  if (!data || data.length === 0) {
-    container.textContent = 'No new message requests.';
-    return;
+  const yesterday=new Date();
+  yesterday.setDate(now.getDate()-1);
+
+  if(date.toDateString()===yesterday.toDateString()){
+    return 'Yesterday';
   }
 
-data.forEach(request => {
-  const card = document.createElement('div');
-  card.className = 'request';
-
-  const avatar = document.createElement('div');
-  avatar.className = 'avatar';
-  avatar.textContent = '👤';
-
-  const content = document.createElement('div');
-  content.className = 'request-content';
-
-  const name = document.createElement('strong');
-  name.textContent = request.username || 'User';
-
-  const code = document.createElement('p');
-  code.textContent = 'ID: ' + request.user_code;
-
-  const message = document.createElement('p');
-  message.textContent = 'Wants to connect with you';
-
-  const actions = document.createElement('div');
-  actions.className = 'actions';
-
-  const accept = document.createElement('button');
-  accept.className = 'accept';
-  accept.textContent = 'Accept';
-
-  accept.onclick = async () => {
-    const { error } = await supabase
-      .from('message_requests')
-      .update({ status: 'accepted' })
-      .eq('id', request.request_id);
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    const { data: { user } } = await supabase.auth.getUser();
-
-    const { data: chats, error: chatError } = await supabase
-      .from('conversations')
-      .select('id')
-      .or(
-        `and(user1_id.eq.${user.id},user2_id.eq.${request.sender_id}),and(user1_id.eq.${request.sender_id},user2_id.eq.${user.id})`
-      )
-      .limit(1);
-
-    if (chatError || !chats || chats.length === 0) {
-      alert('Chat could not be opened.');
-      return;
-    }
-
-    window.location.href =
-      'message.html?conversation=' + chats[0].id;
-  };
-
-  const reject = document.createElement('button');
-  reject.className = 'reject';
-  reject.textContent = 'Reject';
-
-  reject.onclick = async () => {
-    const { error } = await supabase
-      .from('message_requests')
-      .update({ status: 'rejected' })
-      .eq('id', request.request_id);
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    loadIncomingRequests();
-  };
-
-  actions.append(accept, reject);
-  const identity = document.createElement('div');
-identity.className = 'request-identity';
-identity.append(name, code, actions);
-content.append(identity, message);
-card.append(avatar, content);
-  container.append(card);
-});
-
-  
-}
-
-loadIncomingRequests();
- 
-async function loadRecentChats() {
-  const container = document.getElementById('recentChats');
-  container.replaceChildren();
-
-  const { data, error } = await supabase.rpc('get_recent_chats');
-
-  if (error) {
-    container.textContent = 'Chats load failed: ' + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.textContent = 'No recent chats yet.';
-    return;
-  }
-
-  data.forEach(chat => {
-    const card = document.createElement('div');
-    card.className = 'request';
-
-    const avatar = document.createElement('div');
-    avatar.className = 'avatar';
-    avatar.textContent = '👤';
-
-    const content = document.createElement('div');
-    content.className = 'request-content';
-
-    const name = document.createElement('strong');
-    name.textContent = chat.username || 'User';
-
-    const code = document.createElement('p');
-    code.textContent = 'ID: ' + chat.user_code;
-
-    card.style.cursor = 'pointer';
-
-card.onclick = () => {
-  window.location.href =
-    'message.html?conversation=' + chat.conversation_id;
-};
-
-content.append(name, code);
-card.append(avatar, content);
-container.append(card);
+  return date.toLocaleDateString([],{
+    day:'numeric',
+    month:'short'
   });
 }
 
-loadRecentChats();
 
-searchInput.addEventListener('input', async () => {
-  const code = searchInput.value.trim();
-  results.replaceChildren();
+// INCOMING REQUESTS
+async function loadIncomingRequests(){
 
-  if (!/^\d{10}$/.test(code)) return;
+  incomingRequests.replaceChildren();
 
-  const { data, error } = await supabase.rpc(
-    'search_user_by_code',
-    { search_code: code }
+  const {data,error}=await supabase.rpc(
+    'get_incoming_requests'
   );
 
-  if (error) {
-    results.textContent = 'Search failed: ' + error.message;
+  if(error){
+    incomingRequests.textContent=
+      'Requests load failed: '+error.message;
     return;
   }
 
-  const foundUser = data?.[0];
-
-  if (!foundUser || foundUser.user_id === currentUser?.id) {
-    results.textContent = 'User not found.';
+  if(!data || data.length===0){
+    incomingRequests.innerHTML=
+      '<div class="empty">No new message requests.</div>';
     return;
   }
 
-  const name = document.createElement('p');
-  name.textContent = foundUser.username;
+  data.forEach(request=>{
 
-  const id = document.createElement('p');
-  id.textContent = 'ID: ' + foundUser.user_code;
+    const card=document.createElement('div');
+    card.className='request';
 
-  const button = document.createElement('button');
-  button.textContent = 'Send Message Request';
+    const avatar=document.createElement('div');
+    avatar.className='avatar';
+    avatar.textContent='👤';
 
-  button.onclick = async () => {
-    button.disabled = true;
+    const content=document.createElement('div');
+    content.className='request-content';
 
-    const { error } = await supabase
+    const name=document.createElement('strong');
+    name.textContent=request.username || 'User';
+
+    const code=document.createElement('p');
+    code.textContent='ID: '+request.user_code;
+
+    const message=document.createElement('p');
+    message.textContent='Wants to connect with you';
+
+    const actions=document.createElement('div');
+    actions.className='actions';
+
+    const accept=document.createElement('button');
+    accept.className='accept';
+    accept.textContent='Accept';
+
+    accept.onclick=async()=>{
+
+      accept.disabled=true;
+
+      const {error}=await supabase
+        .from('message_requests')
+        .update({status:'accepted'})
+        .eq('id',request.request_id);
+
+      if(error){
+        alert(error.message);
+        accept.disabled=false;
+        return;
+      }
+
+      const {data:{user}}=await supabase.auth.getUser();
+
+      const {data:chats,error:chatError}=await supabase
+        .from('conversations')
+        .select('id')
+        .or(
+          `and(user1_id.eq.${user.id},user2_id.eq.${request.sender_id}),and(user1_id.eq.${request.sender_id},user2_id.eq.${user.id})`
+        )
+        .limit(1);
+
+      if(chatError || !chats || chats.length===0){
+        alert('Chat could not be opened.');
+        return;
+      }
+
+      window.location.href=
+        'message.html?conversation='+chats[0].id;
+    };
+
+    const reject=document.createElement('button');
+    reject.className='reject';
+    reject.textContent='Reject';
+
+    reject.onclick=async()=>{
+
+      const {error}=await supabase
+        .from('message_requests')
+        .update({status:'rejected'})
+        .eq('id',request.request_id);
+
+      if(error){
+        alert(error.message);
+        return;
+      }
+
+      loadIncomingRequests();
+    };
+
+    actions.append(accept,reject);
+
+    const identity=document.createElement('div');
+    identity.className='request-identity';
+    identity.append(name,code,actions);
+
+    content.append(identity,message);
+    card.append(avatar,content);
+
+    incomingRequests.append(card);
+  });
+}
+
+
+// RECENT CHATS + UNREAD COUNT
+async function loadRecentChats(){
+
+  if(!currentUser) return;
+
+  recentChats.replaceChildren();
+
+  const {data,error}=await supabase.rpc(
+    'get_recent_chats'
+  );
+
+  if(error){
+    recentChats.textContent=
+      'Chats load failed: '+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    recentChats.innerHTML=
+      '<div class="empty">No recent chats yet.</div>';
+
+    updateNavBadge(0);
+    return;
+  }
+
+  let totalUnread=0;
+
+  const chatCards=await Promise.all(data.map(async chat=>{
+
+    // Latest message
+    const {data:latestMessages,error:latestError}=await supabase
+      .from('messages')
+      .select('id,sender_id,content,image_url,created_at')
+      .eq('conversation_id',chat.conversation_id)
+      .order('created_at',{ascending:false})
+      .limit(1);
+
+    if(latestError){
+      console.log('Latest message error:',latestError.message);
+    }
+
+    const latest=latestMessages?.[0];
+
+    // Incoming messages
+    const {data:incomingMessages,error:incomingError}=await supabase
+      .from('messages')
+      .select('id')
+      .eq('conversation_id',chat.conversation_id)
+      .neq('sender_id',currentUser.id);
+
+    if(incomingError){
+      console.log('Unread message error:',incomingError.message);
+    }
+
+    const incomingIds=(incomingMessages || []).map(m=>m.id);
+
+    let unreadCount=0;
+
+    // Check which incoming messages are already read
+    if(incomingIds.length>0){
+
+      const {data:readMessages,error:readError}=await supabase
+        .from('message_reads')
+        .select('message_id')
+        .eq('user_id',currentUser.id)
+        .in('message_id',incomingIds);
+
+      if(readError){
+        console.log('Read receipt error:',readError.message);
+      }else{
+
+        const readIds=new Set(
+          (readMessages || []).map(m=>m.message_id)
+        );
+
+        unreadCount=incomingIds.filter(
+          id=>!readIds.has(id)
+        ).length;
+      }
+    }
+
+    totalUnread+=unreadCount;
+
+    // Chat card
+    const card=document.createElement('div');
+    card.className='chat'+(unreadCount>0?' unread':'');
+
+    const avatar=document.createElement('div');
+    avatar.className='avatar';
+    avatar.textContent='👤';
+
+    const info=document.createElement('div');
+    info.className='chat-info';
+
+    const name=document.createElement('div');
+    name.className='chat-name';
+    name.textContent=chat.username || 'User';
+
+    const code=document.createElement('div');
+    code.className='chat-id';
+    code.textContent='ID: '+chat.user_code;
+
+    const preview=document.createElement('div');
+    preview.className='chat-preview';
+
+    if(latest){
+      preview.textContent=
+        latest.content || (latest.image_url?'📷 Photo':'Message');
+    }else{
+      preview.textContent='Start a conversation';
+    }
+
+    const right=document.createElement('div');
+    right.className='chat-right';
+
+    const time=document.createElement('div');
+    time.className='time';
+    time.textContent=latest
+      ?formatChatTime(latest.created_at)
+      :'';
+
+    right.append(time);
+
+    if(unreadCount>0){
+
+      const badge=document.createElement('div');
+      badge.className='unread-badge';
+      badge.textContent=
+        unreadCount>99?'99+':unreadCount;
+
+      right.append(badge);
+    }
+
+    info.append(name,code,preview);
+    card.append(avatar,info,right);
+
+    card.onclick=()=>{
+      window.location.href=
+        'message.html?conversation='+chat.conversation_id;
+    };
+
+    return card;
+  }));
+
+  chatCards.forEach(card=>{
+    recentChats.append(card);
+  });
+
+  updateNavBadge(totalUnread);
+}
+
+
+// AI TAB TOTAL UNREAD BADGE
+function updateNavBadge(count){
+
+  const badge=document.getElementById('navUnreadBadge');
+  badge.replaceChildren();
+
+  if(count>0){
+
+    const dot=document.createElement('div');
+    dot.className='nav-badge';
+    dot.textContent=count>99?'99+':count;
+
+    badge.append(dot);
+  }
+}
+
+
+// USER SEARCH
+searchInput.addEventListener('input',async()=>{
+
+  const code=searchInput.value.trim();
+  results.replaceChildren();
+
+  if(!/^\d{10}$/.test(code)) return;
+
+  if(!currentUser) return;
+
+  const {data,error}=await supabase.rpc(
+    'search_user_by_code',
+    {search_code:code}
+  );
+
+  if(error){
+    results.textContent='Search failed: '+error.message;
+    return;
+  }
+
+  const foundUser=data?.[0];
+
+  if(!foundUser || foundUser.user_id===currentUser.id){
+    results.textContent='User not found.';
+    return;
+  }
+
+  const card=document.createElement('div');
+  card.className='search-result';
+
+  const name=document.createElement('p');
+  name.textContent=foundUser.username || 'User';
+
+  const id=document.createElement('p');
+  id.textContent='ID: '+foundUser.user_code;
+
+  const button=document.createElement('button');
+  button.textContent='Send Message Request';
+
+  button.onclick=async()=>{
+
+    button.disabled=true;
+
+    const {error}=await supabase
       .from('message_requests')
       .insert({
-        sender_id: currentUser.id,
-        receiver_id: foundUser.user_id
+        sender_id:currentUser.id,
+        receiver_id:foundUser.user_id
       });
 
-    if (error) {
+    if(error){
       alert(error.message);
-      button.disabled = false;
+      button.disabled=false;
       return;
     }
 
-    button.textContent = 'Request Sent';
+    button.textContent='Request Sent';
   };
 
-  results.append(name, id, button);
+  card.append(name,id,button);
+  results.append(card);
 });
+
+
+// REALTIME UPDATES
+function setupRealtime(){
+
+  supabase
+    .channel('recent-chats-live')
+    .on(
+      'postgres_changes',
+      {
+        event:'INSERT',
+        schema:'public',
+        table:'messages'
+      },
+      ()=>{
+        clearTimeout(refreshTimer);
+        refreshTimer=setTimeout(()=>{
+          loadRecentChats();
+        },700);
+      }
+    )
+    .on(
+      'postgres_changes',
+      {
+        event:'INSERT',
+        schema:'public',
+        table:'message_reads'
+      },
+      ()=>{
+        clearTimeout(refreshTimer);
+        refreshTimer=setTimeout(()=>{
+          loadRecentChats();
+        },700);
+      }
+    )
+    .subscribe();
+}
+
+
+// START APP
+initApp();
+
 </script>
 </body>
 </html>
