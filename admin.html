@@ -18,6 +18,7 @@ main{padding:18px 15px;max-width:650px;margin:auto}
 .section h3{font-size:17px;margin-bottom:15px}
 input{width:100%;padding:13px;margin-bottom:12px;border:1px solid #dce4ef;border-radius:9px;font-size:14px;background:#fbfdff}
 button{border:0;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
 .primary{background:#1265cc;color:white;width:100%}
 .edit{background:#e8f1ff;color:#1265cc}
 .delete{background:#ffe9e9;color:#d22}
@@ -26,18 +27,27 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:b
 .item p{font-size:12px;color:#8491a4;margin-bottom:10px}
 .actions{display:flex;gap:8px}
 .actions button{flex:1}
-#status{font-size:13px;margin-top:12px;color:#1265cc;line-height:1.5}
+#status{font-size:13px;margin-top:12px;color:#1265cc;line-height:1.5;overflow-wrap:anywhere}
+#adminStatus{font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .back{display:inline-block;margin:15px 0;color:#1265cc;text-decoration:none;font-weight:bold}
 </style>
 </head>
 
 <body>
+
 <header>
 <h2>Admin Panel</h2>
 <p>Manage Study Express Free Classes</p>
 </header>
 
 <main>
+
+<div class="section" id="checkSection">
+<h3>Admin Verification</h3>
+<div id="adminStatus">Checking your account...</div>
+</div>
+
+<div id="adminArea" style="display:none">
 
 <div class="section">
 <h3 id="formHeading">Add New Class</h3>
@@ -48,7 +58,10 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:b
 <input id="video" placeholder="YouTube Video URL">
 
 <button class="primary" id="saveBtn">Add Class</button>
-<button id="cancelBtn" style="display:none;width:100%;margin-top:9px;background:#edf1f6;color:#445">Cancel Edit</button>
+
+<button id="cancelBtn" style="display:none;width:100%;margin-top:9px;background:#edf1f6;color:#445">
+Cancel Edit
+</button>
 
 <div id="status"></div>
 </div>
@@ -56,6 +69,8 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:b
 <div class="section">
 <h3>Existing Classes</h3>
 <div id="classList">Loading classes...</div>
+</div>
+
 </div>
 
 <a class="back" href="home.html">← Back to Home</a>
@@ -69,61 +84,141 @@ const titleInput=document.getElementById('title');
 const subjectInput=document.getElementById('subject');
 const thumbnailInput=document.getElementById('thumbnail');
 const videoInput=document.getElementById('video');
+
 const saveBtn=document.getElementById('saveBtn');
 const cancelBtn=document.getElementById('cancelBtn');
 const statusBox=document.getElementById('status');
 const classList=document.getElementById('classList');
+const adminStatus=document.getElementById('adminStatus');
+const adminArea=document.getElementById('adminArea');
 
 let editingId=null;
 
+function showVerification(message,color='#1265cc'){
+ adminStatus.style.color=color;
+ adminStatus.textContent=message;
+}
+
 async function checkAdmin(){
- const {data:{user},error}=await supabase.auth.getUser();
 
- if(error || !user){
-  document.body.innerHTML='<main style="padding:30px;text-align:center"><h3>Please login first.</h3><p style="margin-top:10px">Admin Panel use karne ke liye login zaroori hai.</p><a href="index.html">Login Page</a></main>';
+ try{
+
+  // Step 1: Check login session
+  const {data:sessionData,error:sessionError} =
+    await supabase.auth.getSession();
+
+  if(sessionError){
+   showVerification('Session Error: '+sessionError.message,'red');
+   return false;
+  }
+
+  const session=sessionData?.session;
+
+  if(!session){
+   showVerification('Aap login nahi hain. Pehle Study Express mein login karein.','#d22');
+   return false;
+  }
+
+  // Step 2: Verify logged-in user
+  const {data:userData,error:userError} =
+    await supabase.auth.getUser();
+
+  if(userError){
+   showVerification('Login Verification Error: '+userError.message,'#d22');
+   return false;
+  }
+
+  const user=userData?.user;
+
+  if(!user){
+   showVerification('Login user nahi mila. Dobara login karein.','#d22');
+   return false;
+  }
+
+  // Step 3: Check admin record
+  const {data,error:adminError} = await supabase
+   .from('app_admins')
+   .select('user_id')
+   .eq('user_id',user.id)
+   .maybeSingle();
+
+  if(adminError){
+   showVerification(
+    'ADMIN TABLE ERROR: '+adminError.message+
+    '\nLogin Email: '+(user.email||'Not available')+
+    '\nLogin UID: '+user.id+
+    '\nCode: '+(adminError.code||'Not available'),
+    '#d22'
+   );
+   console.error('Admin table error:',adminError);
+   return false;
+  }
+
+  if(!data){
+   showVerification(
+    'ADMIN RECORD NOT FOUND'+
+    '\nLogin Email: '+(user.email||'Not available')+
+    '\nLogin UID: '+user.id+
+    '\nSupabase app_admins table mein is UID ki entry nahi mili.',
+    '#d22'
+   );
+   return false;
+  }
+
+  showVerification(
+   'Admin Verified Successfully!'+
+   '\nLogin Email: '+(user.email||'Not available'),
+   'green'
+  );
+
+  return true;
+
+ }catch(error){
+
+  showVerification('Unexpected Error: '+error.message,'#d22');
+  console.error(error);
   return false;
+
  }
-
- const {data,error:adminError}=await supabase
-  .from('app_admins')
-  .select('user_id')
-  .eq('user_id',user.id)
-  .maybeSingle();
-
- if(adminError || !data){
-  document.body.innerHTML='<main style="padding:30px;text-align:center"><h3>Access Denied</h3><p style="margin-top:10px">Aap admin nahi hain.</p><a href="home.html">Back to Home</a></main>';
-  return false;
- }
-
- return true;
 }
 
 function clearForm(){
+
  editingId=null;
+
  titleInput.value='';
  subjectInput.value='';
  thumbnailInput.value='';
  videoInput.value='';
+
  document.getElementById('formHeading').textContent='Add New Class';
  saveBtn.textContent='Add Class';
  cancelBtn.style.display='none';
+
 }
 
 function validUrl(value){
+
  try{
   const url=new URL(value);
   return url.protocol==='https:';
- }catch(e){return false;}
+ }catch(e){
+  return false;
+ }
+
 }
 
 async function loadClasses(){
+
+ classList.textContent='Loading classes...';
+
  const {data,error}=await supabase
   .from('classes')
   .select('*')
   .order('created_at',{ascending:false});
 
  if(error){
-  classList.textContent='Classes load nahi hui.';
+  classList.textContent='Classes load nahi hui: '+error.message;
   console.error(error);
   return;
  }
@@ -136,6 +231,7 @@ async function loadClasses(){
  classList.innerHTML='';
 
  data.forEach(item=>{
+
   const card=document.createElement('div');
   card.className='item';
 
@@ -153,15 +249,20 @@ async function loadClasses(){
   editBtn.textContent='Edit';
 
   editBtn.onclick=()=>{
+
    editingId=item.id;
+
    titleInput.value=item.title||'';
    subjectInput.value=item.subject||'';
    thumbnailInput.value=item.thumbnail_url||'';
    videoInput.value=item.video_url||'';
+
    document.getElementById('formHeading').textContent='Edit Class';
    saveBtn.textContent='Update Class';
    cancelBtn.style.display='block';
+
    window.scrollTo({top:0,behavior:'smooth'});
+
   };
 
   const deleteBtn=document.createElement('button');
@@ -169,25 +270,36 @@ async function loadClasses(){
   deleteBtn.textContent='Delete';
 
   deleteBtn.onclick=async()=>{
+
    if(!confirm('Kya aap is class ko delete karna chahte hain?'))return;
 
-   const {error}=await supabase.from('classes').delete().eq('id',item.id);
+   deleteBtn.disabled=true;
+
+   const {error}=await supabase
+    .from('classes')
+    .delete()
+    .eq('id',item.id);
 
    if(error){
     alert('Delete nahi hua: '+error.message);
+    deleteBtn.disabled=false;
    }else{
     alert('Class delete ho gayi.');
     loadClasses();
    }
+
   };
 
   actions.append(editBtn,deleteBtn);
   card.append(heading,subject,actions);
   classList.appendChild(card);
+
  });
+
 }
 
 saveBtn.onclick=async()=>{
+
  const title=titleInput.value.trim();
  const subject=subjectInput.value.trim();
  const thumbnail=thumbnailInput.value.trim();
@@ -208,14 +320,32 @@ saveBtn.onclick=async()=>{
 
  let result;
 
- if(editingId){
-  result=await supabase.from('classes').update({
-   title,subject,thumbnail_url:thumbnail,video_url:video
-  }).eq('id',editingId);
- }else{
-  result=await supabase.from('classes').insert({
-   title,subject,thumbnail_url:thumbnail,video_url:video
-  });
+ try{
+
+  if(editingId){
+
+   result=await supabase.from('classes').update({
+    title,
+    subject,
+    thumbnail_url:thumbnail,
+    video_url:video
+   }).eq('id',editingId);
+
+  }else{
+
+   result=await supabase.from('classes').insert({
+    title,
+    subject,
+    thumbnail_url:thumbnail,
+    video_url:video
+   });
+
+  }
+
+ }catch(error){
+
+  result={error};
+
  }
 
  saveBtn.disabled=false;
@@ -226,9 +356,13 @@ saveBtn.onclick=async()=>{
   return;
  }
 
- statusBox.textContent=editingId?'Class update ho gayi!':'New class add ho gayi!';
+ statusBox.textContent=editingId
+  ?'Class update ho gayi!'
+  :'New class add ho gayi!';
+
  clearForm();
  loadClasses();
+
 };
 
 cancelBtn.onclick=()=>{
@@ -237,11 +371,18 @@ cancelBtn.onclick=()=>{
 };
 
 async function start(){
+
  const allowed=await checkAdmin();
- if(allowed)loadClasses();
+
+ if(allowed){
+  adminArea.style.display='block';
+  loadClasses();
+ }
+
 }
 
 start();
+
 </script>
 </body>
 </html>
