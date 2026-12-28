@@ -307,7 +307,25 @@ async function loadChatPartner() {
     (partner.username || "U").charAt(0).toUpperCase();
 }
 
-loadChatPartner();
+await loadChatPartner();
+  // Listen for message seen updates
+if (partnerUserId) {
+  supabase
+    .channel("seen-" + conversationId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "message_reads",
+        filter: "user_id=eq." + partnerUserId
+      },
+      async () => {
+        await updateSeenTicks();
+      }
+    )
+    .subscribe();
+}
 
 console.log("Conversation ID:", conversationId);
 
