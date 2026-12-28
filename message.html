@@ -95,37 +95,32 @@ body {
   border-bottom-right-radius: 4px;
 }
 
-.message-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-top: 3px;
-  min-height: 12px;
-}
-
-.time {
-  display: inline-block;
-  font-size: 9px;
-  line-height: 1;
-  color: #aeb8c5;
-  opacity: 1;
-}
-
-.sent .time {
-  color: #d6e5fa;
+/* Message text and tick stay on the same line */
+.message-text {
+  display: inline;
+  overflow-wrap: anywhere;
 }
 
 .message-ticks {
+  display: inline-block;
   font-size: 11px;
   line-height: 1;
   color: #d6e5fa;
   letter-spacing: -2px;
-  margin-right: 2px;
+  margin-left: 6px;
+  white-space: nowrap;
+  vertical-align: baseline;
 }
 
 .message-ticks.seen {
   color: #65d5ff;
+}
+
+/* Image and tick stay on the same row */
+.image-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
 }
 
 .chat-image {
@@ -137,6 +132,25 @@ body {
   object-fit: cover;
   border-radius: 8px;
   cursor: pointer;
+}
+
+.message-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 3px;
+  min-height: 10px;
+}
+
+.time {
+  display: inline-block;
+  font-size: 9px;
+  line-height: 1;
+  color: #aeb8c5;
+}
+
+.sent .time {
+  color: #d6e5fa;
 }
 
 .input-area {
@@ -329,6 +343,22 @@ await loadChatPartner();
 
 console.log("Conversation ID:", conversationId);
 
+
+// Create tick element
+function createTicks(msg) {
+
+  if (msg.sender_id !== user.id) return null;
+
+  const ticks = document.createElement("span");
+
+  ticks.className = "message-ticks";
+  ticks.id = "ticks-" + msg.id;
+  ticks.textContent = "✓✓";
+
+  return ticks;
+}
+
+
 // Display message
 async function displayMessage(msg) {
 
@@ -339,6 +369,9 @@ async function displayMessage(msg) {
       ? "message sent"
       : "message received";
 
+  let imageLoaded = false;
+
+  // Display image
   if (msg.image_url) {
 
     const { data, error } = await supabase.storage
@@ -350,6 +383,9 @@ async function displayMessage(msg) {
     }
 
     if (!error && data) {
+
+      const imageLine = document.createElement("div");
+      imageLine.className = "image-line";
 
       const img = document.createElement("img");
 
@@ -369,35 +405,46 @@ async function displayMessage(msg) {
           .classList.add("active");
       };
 
-      message.appendChild(img);
+      imageLine.appendChild(img);
+
+      // Tick beside image for image-only messages
+      if (!msg.content) {
+
+        const ticks = createTicks(msg);
+
+        if (ticks) {
+          imageLine.appendChild(ticks);
+        }
+      }
+
+      message.appendChild(imageLine);
+      imageLoaded = true;
     }
   }
 
+  // Display text
   if (msg.content) {
 
-    const text = document.createElement("div");
+    const text = document.createElement("span");
+
+    text.className = "message-text";
     text.textContent = msg.content;
 
     message.appendChild(text);
+
+    // Tick immediately after text, on the same line
+    const ticks = createTicks(msg);
+
+    if (ticks) {
+      message.appendChild(ticks);
+    }
   }
 
-  // Message footer
+  // Message time - separate bottom right
   const footer = document.createElement("div");
+
   footer.className = "message-footer";
 
-  // Seen ticks
-  if (msg.sender_id === user.id) {
-
-    const ticks = document.createElement("span");
-
-    ticks.className = "message-ticks";
-    ticks.id = "ticks-" + msg.id;
-    ticks.textContent = "✓✓";
-
-    footer.appendChild(ticks);
-  }
-
-  // Message time
   const time = document.createElement("span");
 
   time.className = "time";
@@ -414,6 +461,7 @@ async function displayMessage(msg) {
 
   chatArea.appendChild(message);
 }
+
 
 // Mark received messages as read
 async function markMessagesAsRead() {
@@ -448,6 +496,7 @@ async function markMessagesAsRead() {
   }
 }
 
+
 // Update blue double ticks
 async function updateSeenTicks() {
 
@@ -474,6 +523,7 @@ async function updateSeenTicks() {
     }
   }
 }
+
 
 // Load previous messages
 async function loadMessages() {
@@ -503,6 +553,7 @@ async function loadMessages() {
 
 await loadMessages();
 
+
 // Listen for message seen updates
 if (partnerUserId) {
 
@@ -522,6 +573,7 @@ if (partnerUserId) {
     )
     .subscribe();
 }
+
 
 // Realtime messages
 supabase
@@ -548,6 +600,7 @@ supabase
     }
   )
   .subscribe();
+
 
 // Send text message
 async function sendMessage() {
@@ -581,6 +634,7 @@ messageInput.addEventListener("keydown", function(event) {
     sendMessage();
   }
 });
+
 
 // Upload image
 imageInput.addEventListener("change", async function() {
@@ -633,6 +687,7 @@ imageInput.addEventListener("change", async function() {
   this.value = "";
 });
 
+
 // Close image viewer
 document.getElementById("closeViewer")
   .addEventListener("click", () => {
@@ -642,6 +697,7 @@ document.getElementById("closeViewer")
 
     document.getElementById("fullScreenImage").src = "";
   });
+
 
 // Tap outside image to close
 document.getElementById("imageViewer")
@@ -654,6 +710,7 @@ document.getElementById("imageViewer")
       document.getElementById("fullScreenImage").src = "";
     }
   });
+
 
 // Tap full screen image to zoom
 document.getElementById("fullScreenImage")
