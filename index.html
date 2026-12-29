@@ -6,11 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b63ce">
   <link rel="manifest" href="./manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Study Express</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -22,6 +24,7 @@
       padding: 20px;
       color: #172b46;
     }
+
     .container {
       width: 100%;
       max-width: 390px;
@@ -30,6 +33,7 @@
       border-radius: 22px;
       box-shadow: 0 10px 35px #163d6815;
     }
+
     .logo {
       text-align: center;
       color: #1265cc;
@@ -37,15 +41,24 @@
       font-weight: 800;
       margin-bottom: 8px;
     }
+
     .tagline {
       text-align: center;
       color: #8290a3;
       font-size: 13px;
       margin-bottom: 35px;
     }
+
     h2 { margin-bottom: 8px; font-size: 25px; }
     .sub { color: #8995a6; font-size: 14px; margin-bottom: 25px; }
-    label { display: block; font-size: 13px; margin: 17px 0 8px; font-weight: 600; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 17px 0 8px;
+      font-weight: 600;
+    }
+
     input {
       width: 100%;
       padding: 14px;
@@ -54,7 +67,9 @@
       font-size: 15px;
       outline: none;
     }
+
     input:focus { border-color: #1265cc; }
+
     button {
       width: 100%;
       padding: 15px;
@@ -67,16 +82,24 @@
       margin-top: 24px;
       cursor: pointer;
     }
+
     .switch {
       text-align: center;
       font-size: 14px;
       margin-top: 23px;
       color: #75849a;
     }
-    .switch a { color: #1265cc; font-weight: bold; cursor: pointer; }
+
+    .switch a {
+      color: #1265cc;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     .hidden { display: none; }
   </style>
 </head>
+
 <body>
   <main class="container">
     <div class="logo">Study Express</div>
@@ -85,13 +108,17 @@
     <section id="login">
       <h2>Welcome Back!</h2>
       <p class="sub">Login to your account</p>
+
       <form onsubmit="return loginUser(event)">
         <label>Email Address</label>
         <input type="email" placeholder="Enter your email" required>
+
         <label>Password</label>
         <input type="password" placeholder="Enter password" required>
+
         <button type="submit">Login</button>
       </form>
+
       <div class="switch">
         New here? <a onclick="showRegister()">Create Account</a>
       </div>
@@ -100,35 +127,42 @@
     <section id="register" class="hidden">
       <h2>Create Account</h2>
       <p class="sub">Join Study Express today</p>
+
       <form onsubmit="return registerUser(event)">
         <label>Your Name</label>
         <input type="text" placeholder="Enter your name" required>
+
         <label>Email Address</label>
         <input type="email" placeholder="Enter your email" required>
+
         <label>Password</label>
         <input type="password" minlength="8" placeholder="Create password" required>
+
         <button type="submit">Create Account</button>
       </form>
+
       <div class="switch">
         Already registered? <a onclick="showLogin()">Login</a>
       </div>
     </section>
   </main>
 
-  
 <script type="module">
 import { supabase } from './supabase.js';
 
+// SHOW REGISTER
 function showRegister() {
   document.getElementById('login').style.display = 'none';
   document.getElementById('register').style.display = 'block';
 }
 
+// SHOW LOGIN
 function showLogin() {
   document.getElementById('register').style.display = 'none';
   document.getElementById('login').style.display = 'block';
 }
 
+// LOGIN
 async function loginUser(event) {
   event.preventDefault();
 
@@ -150,6 +184,7 @@ async function loginUser(event) {
   return false;
 }
 
+// REGISTER
 async function registerUser(event) {
   event.preventDefault();
 
@@ -167,8 +202,8 @@ async function registerUser(event) {
     email,
     password,
     options: {
-  data: { username },
-  emailRedirectTo: 'https://mrbhoot1x-ai.github.io/study-express/home.html'
+      data: { username },
+      emailRedirectTo: 'https://mrbhoot1x-ai.github.io/study-express/home.html'
     }
   });
 
@@ -182,16 +217,35 @@ async function registerUser(event) {
   return false;
 }
 
+// MAKE FUNCTIONS AVAILABLE
 window.showRegister = showRegister;
 window.showLogin = showLogin;
 window.loginUser = loginUser;
 window.registerUser = registerUser;
-  if ('serviceWorker' in navigator) {
+
+// AUTO LOGIN CHECK
+async function checkLoginSession() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    console.log('Session check error:', error.message);
+    return;
+  }
+
+  if (data.session) {
+    window.location.replace('home.html');
+  }
+}
+
+checkLoginSession();
+
+// SERVICE WORKER
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js')
       .catch(error => console.log('Service Worker Error:', error));
   });
-      }
+}
 </script>
 
 </body>
