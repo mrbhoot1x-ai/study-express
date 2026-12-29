@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'study-express-v1';
+const CACHE_NAME = 'study-express-v2';
 
 const FILES_TO_CACHE = [
   './',
