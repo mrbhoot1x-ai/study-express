@@ -56,9 +56,7 @@ h3{
  margin:25px 0 14px;
 }
 
-#searchResults{
- margin-bottom:18px;
-}
+#searchResults{margin-bottom:18px}
 
 .search-result{
  background:white;
@@ -155,6 +153,9 @@ h3{
  margin-bottom:10px;
  cursor:pointer;
  border:1px solid #edf1f7;
+ user-select:none;
+ -webkit-user-select:none;
+ touch-action:pan-y;
 }
 
 .chat .avatar{
@@ -228,6 +229,35 @@ h3{
  padding:20px;
  color:#8794a6;
  font-size:13px;
+}
+
+/* CLEAR CHAT MENU */
+#chatMenu{
+ display:none;
+ position:fixed;
+ z-index:1000;
+ background:white;
+ border:1px solid #e5eaf1;
+ border-radius:12px;
+ padding:6px;
+ box-shadow:0 8px 28px #172b4630;
+ min-width:145px;
+}
+
+#chatMenu button{
+ width:100%;
+ border:0;
+ background:white;
+ color:#d93030;
+ padding:12px 14px;
+ text-align:left;
+ font-size:13px;
+ font-weight:bold;
+ border-radius:8px;
+}
+
+#chatMenu button:active{
+ background:#fff0f0;
 }
 
 nav{
@@ -305,6 +335,11 @@ nav span{font-size:23px}
 
 </main>
 
+<!-- LONG PRESS MENU -->
+<div id="chatMenu">
+<button id="clearChatButton">Clear Chat</button>
+</div>
+
 <nav>
 <a href="home.html">
 <span>⌂</span>Home
@@ -328,9 +363,15 @@ const results = document.getElementById('searchResults');
 const recentChats = document.getElementById('recentChats');
 const incomingRequests = document.getElementById('incomingRequests');
 
+const chatMenu = document.getElementById('chatMenu');
+const clearChatButton = document.getElementById('clearChatButton');
+
 let currentUser;
 let refreshTimer;
+let selectedConversation = null;
 
+
+// START APP
 async function initApp(){
 
   const {data:{user},error} = await supabase.auth.getUser();
@@ -494,6 +535,184 @@ async function loadIncomingRequests(){
 }
 
 
+// LONG PRESS SETUP
+function setupLongPress(card,conversationId){
+
+  let pressTimer=null;
+  let longPressTriggered=false;
+
+  function startPress(){
+
+    longPressTriggered=false;
+
+    clearTimeout(pressTimer);
+
+    pressTimer=setTimeout(()=>{
+
+      longPressTriggered=true;
+
+      showChatMenu(card,conversationId);
+
+    },650);
+  }
+
+  function cancelPress(){
+    clearTimeout(pressTimer);
+  }
+
+  card.addEventListener('pointerdown',startPress);
+
+  card.addEventListener('pointerup',cancelPress);
+  card.addEventListener('pointerleave',cancelPress);
+  card.addEventListener('pointercancel',cancelPress);
+
+  card.addEventListener('contextmenu',event=>{
+    event.preventDefault();
+
+    longPressTriggered=true;
+
+    showChatMenu(card,conversationId);
+  });
+
+  card.addEventListener('click',event=>{
+
+    if(longPressTriggered){
+      event.preventDefault();
+      event.stopPropagation();
+      longPressTriggered=false;
+    }
+
+  },true);
+}
+
+
+// SHOW CLEAR CHAT MENU
+function showChatMenu(card,conversationId){
+
+  selectedConversation=conversationId;
+
+  const rect=card.getBoundingClientRect();
+
+  chatMenu.style.display='block';
+
+  const menuWidth=150;
+  const menuHeight=52;
+
+  let left=rect.right-menuWidth;
+
+  if(left<8) left=8;
+
+  let top=rect.bottom+5;
+
+  if(top+menuHeight>window.innerHeight-85){
+    top=rect.top-menuHeight-5;
+  }
+
+  if(top<8) top=8;
+
+  chatMenu.style.left=left+'px';
+  chatMenu.style.top=top+'px';
+}
+
+
+// HIDE MENU
+function hideChatMenu(){
+
+  chatMenu.style.display='none';
+  selectedConversation=null;
+}
+
+
+// CLEAR CHAT
+clearChatButton.addEventListener('click',async(event)=>{
+
+  event.stopPropagation();
+
+  const conversationId=selectedConversation;
+
+  if(!conversationId) return;
+
+  hideChatMenu();
+
+  const confirmed=confirm(
+    'Clear this chat?\n\nThis will delete messages for BOTH users. The chat contact will remain in Recent Chats.'
+  );
+
+  if(!confirmed) return;
+
+  clearChatButton.disabled=true;
+
+  try{
+
+    // Get all message IDs in this conversation
+    const {data:messages,error:messageError}=await supabase
+      .from('messages')
+      .select('id')
+      .eq('conversation_id',conversationId);
+
+    if(messageError){
+      throw messageError;
+    }
+
+    const messageIds=(messages || []).map(item=>item.id);
+
+    // Delete read receipts first
+    if(messageIds.length>0){
+
+      const {error:readError}=await supabase
+        .from('message_reads')
+        .delete()
+        .in('message_id',messageIds);
+
+      if(readError){
+        throw readError;
+      }
+    }
+
+    // Delete all messages in this conversation
+    const {error:deleteError}=await supabase
+      .from('messages')
+      .delete()
+      .eq('conversation_id',conversationId);
+
+    if(deleteError){
+      throw deleteError;
+    }
+
+    alert('Chat cleared successfully.');
+
+    await loadRecentChats();
+
+  }catch(error){
+
+    console.error('Clear chat error:',error);
+
+    alert(
+      'Could not clear chat: '+error.message
+    );
+
+  }finally{
+
+    clearChatButton.disabled=false;
+
+  }
+
+});
+
+
+// CLOSE MENU WHEN CLICKING OUTSIDE
+document.addEventListener('click',event=>{
+
+  if(
+    chatMenu.style.display==='block' &&
+    !chatMenu.contains(event.target)
+  ){
+    hideChatMenu();
+  }
+
+});
+
+
 // RECENT CHATS + UNREAD COUNT
 async function loadRecentChats(){
 
@@ -630,6 +849,10 @@ async function loadRecentChats(){
     info.append(name,code,preview);
     card.append(avatar,info,right);
 
+    // Long press to clear chat
+    setupLongPress(card,chat.conversation_id);
+
+    // Normal click opens conversation
     card.onclick=()=>{
       window.location.href=
         'message.html?conversation='+chat.conversation_id;
@@ -736,6 +959,20 @@ function setupRealtime(){
       'postgres_changes',
       {
         event:'INSERT',
+        schema:'public',
+        table:'messages'
+      },
+      ()=>{
+        clearTimeout(refreshTimer);
+        refreshTimer=setTimeout(()=>{
+          loadRecentChats();
+        },700);
+      }
+    )
+    .on(
+      'postgres_changes',
+      {
+        event:'DELETE',
         schema:'public',
         table:'messages'
       },
